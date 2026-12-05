@@ -6,3 +6,8 @@
 .vscode/
 *.iml
 Thumbs.db
+
+out/
+release/
+*.zip
+*.jar
