@@ -1,5 +1,13 @@
 @echo off
 setlocal enabledelayedexpansion
+
+where javac >nul 2>nul
+if errorlevel 1 (
+    for /d %%D in ("%USERPROFILE%\.jdks\jdk-17*") do (
+        set "PATH=%%D\bin;%PATH%"
+    )
+)
+
 if not exist out mkdir out
 dir /s /b src\main\java\*.java > sources_main.txt
 javac -encoding UTF-8 -d out @sources_main.txt
