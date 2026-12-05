@@ -1,0 +1,11 @@
+code,name,type,department,baseWeeklyPeriods,keySubject,weekParity
+MAT101,Mathematics,CORE,MATHEMATICS,4,true,EVERY_WEEK
+ENG102,English Literature,CORE,ENGLISH,4,false,EVERY_WEEK
+PHY103,Physics,CORE,PHYSICS,4,false,EVERY_WEEK
+CHM104,Chemistry,CORE,CHEMISTRY,4,false,EVERY_WEEK
+CSC201,Data Structures,CORE,COMPUTER_SCIENCE,4,true,EVERY_WEEK
+COM202,Financial Accounting,CORE,COMMERCE,4,false,EVERY_WEEK
+CSL203,Programming Lab,LAB,COMPUTER_SCIENCE,2,false,EVERY_WEEK
+PHL105,Physics Lab,LAB,PHYSICS,2,false,WEEK_A
+ELC301,Business Analytics,ELECTIVE,COMMERCE,3,false,EVERY_WEEK
+ELC302,AI & Ethics Seminar,ELECTIVE,HUMANITIES,2,false,WEEK_B

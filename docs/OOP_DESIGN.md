@@ -1,0 +1,16 @@
+# Smart Timetable Generator — OOP Design Mapping
+
+This document maps each mandatory Object-Oriented Programming (OOP) concept to its exact package, class, and role in the project.
+
+| OOP Concept | Where Used | Implementation Details |
+|---|---|---|
+| **Packages** | `com.timetable.model`, `com.timetable.scheduler`, `com.timetable.exceptions`, `com.timetable.util`, `com.timetable.ui` | Clean separation of domain models, constraint solver/validation, custom exceptions, persistence/reporting/export utilities, and Swing UI. |
+| **2D Arrays** | `Section` (`TimetableSlot[][] weekAGrid`, `weekBGrid`, `toStringGrid()`), `Teacher` (`boolean[][] unavailableSlots`, `toAvailabilityGrid()`), `WeekResolver` | Days × Periods matrices representing both section timetables and teacher unavailability slots. |
+| **Classes & Arrays of Objects** | `Teacher`, `Subject`, `Section`, `TimetableSlot` in `com.timetable.model`, plus `DataStore` | Standard encapsulation with getters/setters; collections stored simultaneously as `ArrayList<T>` and typed object arrays (`Teacher[]`, `Subject[]`, `Section[]`, `String[]`). |
+| **Inheritance + Polymorphism** | `abstract class Subject` -> `CoreSubject`, `LabSubject`, `ElectiveSubject` | Each subclass overrides `getPeriodsPerWeek()`, `getBlockSize()`, and `getPriority()`. `CoreSubject` adds +2 periods for key subjects; `LabSubject` enforces 2-period consecutive blocks; `ElectiveSubject` uses lower priority for flexible placement. |
+| **Interfaces** | `Adjustable`, `Schedulable` | `Adjustable` (`increasePeriods(int)`, `decreasePeriods(int)`) is implemented by `Subject` to resize weekly hours; `Schedulable` is implemented by `Subject` and `TimetableSlot`. |
+| **Custom Exceptions (`try/catch/throw/finally`)** | `TeacherClashException`, `SectionClashException`, `OverloadedTeacherException`, used in `ClashValidator`, `TimetableEditor`, and `TimetableWorkspacePanel` | Checked exceptions thrown on double-booking, teacher unavailability, break/lunch or lab-split conflicts, and exceeding `maxPeriodsPerDay`. `ClashValidator` releases its `ReentrantLock` and writes audit logs in `finally`. |
+| **Multithreading** | `GenerationThread extends Thread` in `com.timetable.scheduler` | Calls `super("SmartTimetable-Generator-Thread")` in its constructor and runs `ConstraintScheduler.generate(...)` off the Swing Event Dispatch Thread, streaming live progress updates via `SwingUtilities.invokeLater`. |
+| **Enums (`values()`, `valueOf()`)** | `Day`, `SchoolLevel`, `SubjectType`, `Department`, `WeekParity` | Used for UI dropdowns (`values()`), CSV/JSON deserialization (`valueOf()`), and type-safe scheduling rules. |
+| **Wrapper Classes / Autoboxing & Unboxing** | `ReportGenerator`, `PersistenceManager`, `TeachersPanel`, `SubjectsPanel`, `SectionsPanel` | Parses user/file numbers with `Integer.parseInt(...)`; stores per-teacher hours in `Map<String, Integer>` with autoboxing; computes total and average weekly teacher workload via `Integer.intValue()` unboxing. |
+| **Stack** | `TimetableEditor` (`Stack<TimetableChange> undoStack`) | Pushes slot snapshots onto the stack on every validated manual swap and pops them to restore previous timetable state on **UNDO**. |

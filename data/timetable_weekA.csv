@@ -1,0 +1,289 @@
+sectionId,dayIndex,periodIndex,slotKind,subjectCode,subjectName,subjectType,teacherId,teacherName,keySubject,labPart,weekParity
+HS-10-A,0,0,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+HS-10-A,0,1,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-A,0,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+HS-10-A,0,3,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-A,0,4,REGULAR,CHM104,Chemistry,CORE,T05,Mrs. Priya Menon,false,0,EVERY_WEEK
+HS-10-A,0,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+HS-10-A,0,6,REGULAR,CSL203,Programming Lab,LAB,T02,Prof. Vikram Nair,false,1,EVERY_WEEK
+HS-10-A,0,7,REGULAR,CSL203,Programming Lab,LAB,T02,Prof. Vikram Nair,false,2,EVERY_WEEK
+HS-10-A,1,0,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+HS-10-A,1,1,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-A,1,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+HS-10-A,1,3,REGULAR,PHL105,Physics Lab,LAB,T04,Dr. Rajesh Kulkarni,false,1,EVERY_WEEK
+HS-10-A,1,4,REGULAR,PHL105,Physics Lab,LAB,T04,Dr. Rajesh Kulkarni,false,2,EVERY_WEEK
+HS-10-A,1,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+HS-10-A,1,6,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-A,1,7,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-A,2,0,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+HS-10-A,2,1,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-A,2,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+HS-10-A,2,3,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-A,2,4,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+HS-10-A,2,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+HS-10-A,2,6,REGULAR,PHY103,Physics,CORE,T04,Dr. Rajesh Kulkarni,false,0,EVERY_WEEK
+HS-10-A,2,7,REGULAR,CHM104,Chemistry,CORE,T05,Mrs. Priya Menon,false,0,EVERY_WEEK
+HS-10-A,3,0,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+HS-10-A,3,1,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-A,3,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+HS-10-A,3,3,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-A,3,4,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+HS-10-A,3,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+HS-10-A,3,6,REGULAR,PHY103,Physics,CORE,T04,Dr. Rajesh Kulkarni,false,0,EVERY_WEEK
+HS-10-A,3,7,REGULAR,CHM104,Chemistry,CORE,T05,Mrs. Priya Menon,false,0,EVERY_WEEK
+HS-10-A,4,0,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+HS-10-A,4,1,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-A,4,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+HS-10-A,4,3,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-A,4,4,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+HS-10-A,4,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+HS-10-A,4,6,REGULAR,PHY103,Physics,CORE,T04,Dr. Rajesh Kulkarni,false,0,EVERY_WEEK
+HS-10-A,4,7,REGULAR,CHM104,Chemistry,CORE,T05,Mrs. Priya Menon,false,0,EVERY_WEEK
+HS-10-A,5,0,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+HS-10-A,5,1,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-A,5,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+HS-10-A,5,3,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-A,5,4,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+HS-10-A,5,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+HS-10-A,5,6,REGULAR,PHY103,Physics,CORE,T04,Dr. Rajesh Kulkarni,false,0,EVERY_WEEK
+HS-10-A,5,7,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,0,0,REGULAR,MAT101,Mathematics,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+HS-10-B,0,1,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,0,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+HS-10-B,0,3,REGULAR,CSL203,Programming Lab,LAB,T08,Prof. Siddharth Bose,false,1,EVERY_WEEK
+HS-10-B,0,4,REGULAR,CSL203,Programming Lab,LAB,T08,Prof. Siddharth Bose,false,2,EVERY_WEEK
+HS-10-B,0,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+HS-10-B,0,6,REGULAR,CHM104,Chemistry,CORE,T05,Mrs. Priya Menon,false,0,EVERY_WEEK
+HS-10-B,0,7,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,1,0,REGULAR,MAT101,Mathematics,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+HS-10-B,1,1,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,1,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+HS-10-B,1,3,REGULAR,PHL105,Physics Lab,LAB,T05,Mrs. Priya Menon,false,1,EVERY_WEEK
+HS-10-B,1,4,REGULAR,PHL105,Physics Lab,LAB,T05,Mrs. Priya Menon,false,2,EVERY_WEEK
+HS-10-B,1,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+HS-10-B,1,6,REGULAR,CHM104,Chemistry,CORE,T05,Mrs. Priya Menon,false,0,EVERY_WEEK
+HS-10-B,1,7,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,2,0,REGULAR,MAT101,Mathematics,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+HS-10-B,2,1,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,2,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+HS-10-B,2,3,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,2,4,REGULAR,PHY103,Physics,CORE,T04,Dr. Rajesh Kulkarni,false,0,EVERY_WEEK
+HS-10-B,2,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+HS-10-B,2,6,REGULAR,CHM104,Chemistry,CORE,T05,Mrs. Priya Menon,false,0,EVERY_WEEK
+HS-10-B,2,7,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+HS-10-B,3,0,REGULAR,MAT101,Mathematics,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+HS-10-B,3,1,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,3,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+HS-10-B,3,3,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,3,4,REGULAR,PHY103,Physics,CORE,T04,Dr. Rajesh Kulkarni,false,0,EVERY_WEEK
+HS-10-B,3,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+HS-10-B,3,6,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+HS-10-B,3,7,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,4,0,REGULAR,MAT101,Mathematics,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+HS-10-B,4,1,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,4,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+HS-10-B,4,3,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,4,4,REGULAR,PHY103,Physics,CORE,T04,Dr. Rajesh Kulkarni,false,0,EVERY_WEEK
+HS-10-B,4,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+HS-10-B,4,6,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+HS-10-B,4,7,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,5,0,REGULAR,MAT101,Mathematics,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+HS-10-B,5,1,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,5,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+HS-10-B,5,3,FREE,,,,,,false,0,EVERY_WEEK
+HS-10-B,5,4,REGULAR,PHY103,Physics,CORE,T04,Dr. Rajesh Kulkarni,false,0,EVERY_WEEK
+HS-10-B,5,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+HS-10-B,5,6,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+HS-10-B,5,7,REGULAR,CHM104,Chemistry,CORE,T05,Mrs. Priya Menon,false,0,EVERY_WEEK
+UG-1-A,0,0,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-A,0,1,REGULAR,CSC201,Data Structures,CORE,T02,Prof. Vikram Nair,true,0,EVERY_WEEK
+UG-1-A,0,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+UG-1-A,0,3,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+UG-1-A,0,4,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+UG-1-A,0,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+UG-1-A,0,6,REGULAR,COM202,Financial Accounting,CORE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+UG-1-A,0,7,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-A,1,0,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-A,1,1,REGULAR,CSC201,Data Structures,CORE,T02,Prof. Vikram Nair,true,0,EVERY_WEEK
+UG-1-A,1,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+UG-1-A,1,3,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+UG-1-A,1,4,REGULAR,COM202,Financial Accounting,CORE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+UG-1-A,1,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+UG-1-A,1,6,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+UG-1-A,1,7,REGULAR,ELC301,Business Analytics,ELECTIVE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+UG-1-A,2,0,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-A,2,1,REGULAR,CSC201,Data Structures,CORE,T02,Prof. Vikram Nair,true,0,EVERY_WEEK
+UG-1-A,2,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+UG-1-A,2,3,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+UG-1-A,2,4,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-A,2,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+UG-1-A,2,6,REGULAR,CSL203,Programming Lab,LAB,T02,Prof. Vikram Nair,false,1,EVERY_WEEK
+UG-1-A,2,7,REGULAR,CSL203,Programming Lab,LAB,T02,Prof. Vikram Nair,false,2,EVERY_WEEK
+UG-1-A,3,0,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-A,3,1,REGULAR,CSC201,Data Structures,CORE,T02,Prof. Vikram Nair,true,0,EVERY_WEEK
+UG-1-A,3,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+UG-1-A,3,3,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+UG-1-A,3,4,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-A,3,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+UG-1-A,3,6,REGULAR,COM202,Financial Accounting,CORE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+UG-1-A,3,7,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+UG-1-A,4,0,REGULAR,ELC301,Business Analytics,ELECTIVE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+UG-1-A,4,1,REGULAR,CSC201,Data Structures,CORE,T02,Prof. Vikram Nair,true,0,EVERY_WEEK
+UG-1-A,4,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+UG-1-A,4,3,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+UG-1-A,4,4,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-A,4,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+UG-1-A,4,6,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-A,4,7,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+UG-1-A,5,0,REGULAR,ELC301,Business Analytics,ELECTIVE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+UG-1-A,5,1,REGULAR,CSC201,Data Structures,CORE,T02,Prof. Vikram Nair,true,0,EVERY_WEEK
+UG-1-A,5,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+UG-1-A,5,3,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+UG-1-A,5,4,REGULAR,COM202,Financial Accounting,CORE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+UG-1-A,5,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+UG-1-A,5,6,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-A,5,7,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-B,0,0,REGULAR,CSC201,Data Structures,CORE,T08,Prof. Siddharth Bose,true,0,EVERY_WEEK
+UG-1-B,0,1,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-B,0,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+UG-1-B,0,3,REGULAR,MAT101,Mathematics,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+UG-1-B,0,4,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-B,0,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+UG-1-B,0,6,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+UG-1-B,0,7,REGULAR,COM202,Financial Accounting,CORE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+UG-1-B,1,0,REGULAR,CSC201,Data Structures,CORE,T08,Prof. Siddharth Bose,true,0,EVERY_WEEK
+UG-1-B,1,1,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-B,1,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+UG-1-B,1,3,REGULAR,MAT101,Mathematics,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+UG-1-B,1,4,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+UG-1-B,1,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+UG-1-B,1,6,REGULAR,COM202,Financial Accounting,CORE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+UG-1-B,1,7,REGULAR,ELC302,AI & Ethics Seminar,ELECTIVE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+UG-1-B,2,0,REGULAR,CSC201,Data Structures,CORE,T08,Prof. Siddharth Bose,true,0,EVERY_WEEK
+UG-1-B,2,1,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-B,2,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+UG-1-B,2,3,REGULAR,MAT101,Mathematics,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+UG-1-B,2,4,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-B,2,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+UG-1-B,2,6,REGULAR,CSL203,Programming Lab,LAB,T08,Prof. Siddharth Bose,false,1,EVERY_WEEK
+UG-1-B,2,7,REGULAR,CSL203,Programming Lab,LAB,T08,Prof. Siddharth Bose,false,2,EVERY_WEEK
+UG-1-B,3,0,REGULAR,CSC201,Data Structures,CORE,T08,Prof. Siddharth Bose,true,0,EVERY_WEEK
+UG-1-B,3,1,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+UG-1-B,3,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+UG-1-B,3,3,REGULAR,MAT101,Mathematics,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+UG-1-B,3,4,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-B,3,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+UG-1-B,3,6,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-B,3,7,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-B,4,0,REGULAR,CSC201,Data Structures,CORE,T08,Prof. Siddharth Bose,true,0,EVERY_WEEK
+UG-1-B,4,1,REGULAR,ELC302,AI & Ethics Seminar,ELECTIVE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+UG-1-B,4,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+UG-1-B,4,3,REGULAR,MAT101,Mathematics,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+UG-1-B,4,4,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-B,4,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+UG-1-B,4,6,REGULAR,COM202,Financial Accounting,CORE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+UG-1-B,4,7,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-B,5,0,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-B,5,1,REGULAR,CSC201,Data Structures,CORE,T08,Prof. Siddharth Bose,true,0,EVERY_WEEK
+UG-1-B,5,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+UG-1-B,5,3,REGULAR,MAT101,Mathematics,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+UG-1-B,5,4,FREE,,,,,,false,0,EVERY_WEEK
+UG-1-B,5,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+UG-1-B,5,6,REGULAR,COM202,Financial Accounting,CORE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+UG-1-B,5,7,REGULAR,ENG102,English Literature,CORE,T03,Ms. Meera Iyer,false,0,EVERY_WEEK
+PG-1-A,0,0,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,0,1,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+PG-1-A,0,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+PG-1-A,0,3,REGULAR,CSC201,Data Structures,CORE,T02,Prof. Vikram Nair,true,0,EVERY_WEEK
+PG-1-A,0,4,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,0,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+PG-1-A,0,6,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,0,7,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,1,0,REGULAR,CSC201,Data Structures,CORE,T02,Prof. Vikram Nair,true,0,EVERY_WEEK
+PG-1-A,1,1,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+PG-1-A,1,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+PG-1-A,1,3,REGULAR,CSL203,Programming Lab,LAB,T02,Prof. Vikram Nair,false,1,EVERY_WEEK
+PG-1-A,1,4,REGULAR,CSL203,Programming Lab,LAB,T02,Prof. Vikram Nair,false,2,EVERY_WEEK
+PG-1-A,1,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+PG-1-A,1,6,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,1,7,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,2,0,REGULAR,CSC201,Data Structures,CORE,T02,Prof. Vikram Nair,true,0,EVERY_WEEK
+PG-1-A,2,1,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+PG-1-A,2,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+PG-1-A,2,3,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,2,4,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,2,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+PG-1-A,2,6,REGULAR,ELC301,Business Analytics,ELECTIVE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+PG-1-A,2,7,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,3,0,REGULAR,CSC201,Data Structures,CORE,T02,Prof. Vikram Nair,true,0,EVERY_WEEK
+PG-1-A,3,1,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+PG-1-A,3,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+PG-1-A,3,3,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,3,4,REGULAR,ELC302,AI & Ethics Seminar,ELECTIVE,T08,Prof. Siddharth Bose,false,0,EVERY_WEEK
+PG-1-A,3,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+PG-1-A,3,6,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,3,7,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,4,0,REGULAR,CSC201,Data Structures,CORE,T02,Prof. Vikram Nair,true,0,EVERY_WEEK
+PG-1-A,4,1,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+PG-1-A,4,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+PG-1-A,4,3,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,4,4,REGULAR,ELC302,AI & Ethics Seminar,ELECTIVE,T08,Prof. Siddharth Bose,false,0,EVERY_WEEK
+PG-1-A,4,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+PG-1-A,4,6,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,4,7,REGULAR,ELC301,Business Analytics,ELECTIVE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+PG-1-A,5,0,REGULAR,CSC201,Data Structures,CORE,T02,Prof. Vikram Nair,true,0,EVERY_WEEK
+PG-1-A,5,1,REGULAR,MAT101,Mathematics,CORE,T01,Dr. Ananya Sharma,true,0,EVERY_WEEK
+PG-1-A,5,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+PG-1-A,5,3,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,5,4,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,5,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+PG-1-A,5,6,FREE,,,,,,false,0,EVERY_WEEK
+PG-1-A,5,7,REGULAR,ELC301,Business Analytics,ELECTIVE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+PG-2-A,0,0,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,0,1,REGULAR,CSC201,Data Structures,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+PG-2-A,0,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+PG-2-A,0,3,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,0,4,REGULAR,COM202,Financial Accounting,CORE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+PG-2-A,0,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+PG-2-A,0,6,REGULAR,PHY103,Physics,CORE,T04,Dr. Rajesh Kulkarni,false,0,EVERY_WEEK
+PG-2-A,0,7,REGULAR,ELC301,Business Analytics,ELECTIVE,T01,Dr. Ananya Sharma,false,0,EVERY_WEEK
+PG-2-A,1,0,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,1,1,REGULAR,CSC201,Data Structures,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+PG-2-A,1,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+PG-2-A,1,3,REGULAR,CSL203,Programming Lab,LAB,T08,Prof. Siddharth Bose,false,1,EVERY_WEEK
+PG-2-A,1,4,REGULAR,CSL203,Programming Lab,LAB,T08,Prof. Siddharth Bose,false,2,EVERY_WEEK
+PG-2-A,1,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+PG-2-A,1,6,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,1,7,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,2,0,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,2,1,REGULAR,CSC201,Data Structures,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+PG-2-A,2,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+PG-2-A,2,3,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,2,4,REGULAR,COM202,Financial Accounting,CORE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+PG-2-A,2,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+PG-2-A,2,6,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,2,7,REGULAR,PHY103,Physics,CORE,T04,Dr. Rajesh Kulkarni,false,0,EVERY_WEEK
+PG-2-A,3,0,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,3,1,REGULAR,CSC201,Data Structures,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+PG-2-A,3,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+PG-2-A,3,3,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,3,4,REGULAR,COM202,Financial Accounting,CORE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+PG-2-A,3,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+PG-2-A,3,6,REGULAR,ELC302,AI & Ethics Seminar,ELECTIVE,T08,Prof. Siddharth Bose,false,0,EVERY_WEEK
+PG-2-A,3,7,REGULAR,PHY103,Physics,CORE,T04,Dr. Rajesh Kulkarni,false,0,EVERY_WEEK
+PG-2-A,4,0,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,4,1,REGULAR,CSC201,Data Structures,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+PG-2-A,4,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+PG-2-A,4,3,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,4,4,REGULAR,COM202,Financial Accounting,CORE,T06,Mr. Arjun Verma,false,0,EVERY_WEEK
+PG-2-A,4,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+PG-2-A,4,6,REGULAR,ELC301,Business Analytics,ELECTIVE,T01,Dr. Ananya Sharma,false,0,EVERY_WEEK
+PG-2-A,4,7,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,5,0,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,5,1,REGULAR,CSC201,Data Structures,CORE,T07,Dr. Kavita Rao,true,0,EVERY_WEEK
+PG-2-A,5,2,BREAK,,BREAK,,,,false,0,EVERY_WEEK
+PG-2-A,5,3,FREE,,,,,,false,0,EVERY_WEEK
+PG-2-A,5,4,REGULAR,ELC301,Business Analytics,ELECTIVE,T01,Dr. Ananya Sharma,false,0,EVERY_WEEK
+PG-2-A,5,5,LUNCH,,LUNCH,,,,false,0,EVERY_WEEK
+PG-2-A,5,6,REGULAR,ELC302,AI & Ethics Seminar,ELECTIVE,T08,Prof. Siddharth Bose,false,0,EVERY_WEEK
+PG-2-A,5,7,REGULAR,PHY103,Physics,CORE,T04,Dr. Rajesh Kulkarni,false,0,EVERY_WEEK

@@ -1,0 +1,9 @@
+{
+  "workingDays": 6,
+  "periodsPerDay": 8,
+  "morningPeriodCutoff": 3,
+  "breakPeriodIndex": 2,
+  "lunchPeriodIndex": 5,
+  "alternatingWeeksEnabled": false,
+  "semesterStartDate": "2026-01-05"
+}
