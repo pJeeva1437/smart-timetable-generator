@@ -18,6 +18,7 @@ import java.awt.FlowLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
+import java.util.Objects;
 
 /**
  * Main Swing Desktop Frame for Smart Timetable Generator.
@@ -36,8 +37,8 @@ public class MainFrame extends JFrame {
 
     public MainFrame(DataStore dataStore, PersistenceManager persistence) {
         super("Smart Timetable Generator");
-        this.dataStore = dataStore;
-        this.persistence = persistence;
+        this.dataStore = Objects.requireNonNull(dataStore, "dataStore must not be null");
+        this.persistence = Objects.requireNonNull(persistence, "persistence must not be null");
 
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         setSize(1260, 780);

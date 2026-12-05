@@ -15,6 +15,7 @@ import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Reports Panel: Teacher Workload (total & average weekly periods via unboxing),
@@ -28,12 +29,14 @@ public class ReportsPanel extends JPanel {
     private final JLabel sectionUtilVal = new JLabel("0%");
     private final JLabel teacherUtilVal = new JLabel("0%");
 
-    private final WorkloadTableModel workloadModel = new WorkloadTableModel();
-    private final JTable workloadTable = new JTable(workloadModel);
+    private final WorkloadTableModel workloadModel;
+    private final JTable workloadTable;
     private final JTextArea unassignedArea = new JTextArea(8, 40);
 
     public ReportsPanel(DataStore dataStore) {
-        this.dataStore = dataStore;
+        this.dataStore = Objects.requireNonNull(dataStore, "dataStore must not be null");
+        this.workloadModel = new WorkloadTableModel();
+        this.workloadTable = new JTable(workloadModel);
         setLayout(new BorderLayout(10, 10));
         setBackground(UiTheme.BG_APP);
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));

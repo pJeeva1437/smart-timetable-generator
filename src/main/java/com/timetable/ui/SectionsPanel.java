@@ -26,6 +26,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Class / Section Management Panel: CRUD for sections across HIGH_SCHOOL, UG, PG,
@@ -35,11 +36,11 @@ public class SectionsPanel extends JPanel {
     private final DataStore dataStore;
     private final Runnable onDataChanged;
 
-    private final SectionTableModel sectionTableModel = new SectionTableModel();
-    private final JTable sectionTable = new JTable(sectionTableModel);
+    private final SectionTableModel sectionTableModel;
+    private final JTable sectionTable;
 
-    private final AssignmentTableModel assignTableModel = new AssignmentTableModel();
-    private final JTable assignTable = new JTable(assignTableModel);
+    private final AssignmentTableModel assignTableModel;
+    private final JTable assignTable;
 
     private final JTextField idField = new JTextField(12);
     private final JComboBox<SchoolLevel> levelCombo = new JComboBox<>(SchoolLevel.values());
@@ -52,8 +53,12 @@ public class SectionsPanel extends JPanel {
     private Section currentSection;
 
     public SectionsPanel(DataStore dataStore, Runnable onDataChanged) {
-        this.dataStore = dataStore;
+        this.dataStore = Objects.requireNonNull(dataStore, "dataStore must not be null");
         this.onDataChanged = onDataChanged;
+        this.sectionTableModel = new SectionTableModel();
+        this.sectionTable = new JTable(sectionTableModel);
+        this.assignTableModel = new AssignmentTableModel();
+        this.assignTable = new JTable(assignTableModel);
         setLayout(new BorderLayout(10, 10));
         setBackground(UiTheme.BG_APP);
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));

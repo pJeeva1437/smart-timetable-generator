@@ -1,5 +1,6 @@
 @echo off
 setlocal
+cd /d "%~dp0"
 
 where java >nul 2>nul
 if errorlevel 1 (

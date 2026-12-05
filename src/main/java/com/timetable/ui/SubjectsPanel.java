@@ -25,6 +25,7 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.util.Objects;
 
 /**
  * Subject Management Panel: CRUD for Core, Lab, and Elective subjects,
@@ -34,8 +35,8 @@ public class SubjectsPanel extends JPanel {
     private final DataStore dataStore;
     private final Runnable onDataChanged;
 
-    private final SubjectTableModel tableModel = new SubjectTableModel();
-    private final JTable subjectTable = new JTable(tableModel);
+    private final SubjectTableModel tableModel;
+    private final JTable subjectTable;
 
     private final JTextField codeField = new JTextField(10);
     private final JTextField nameField = new JTextField(18);
@@ -47,8 +48,10 @@ public class SubjectsPanel extends JPanel {
     private final JLabel effectiveInfoLabel = new JLabel("Effective Weekly Periods: -");
 
     public SubjectsPanel(DataStore dataStore, Runnable onDataChanged) {
-        this.dataStore = dataStore;
+        this.dataStore = Objects.requireNonNull(dataStore, "dataStore must not be null");
         this.onDataChanged = onDataChanged;
+        this.tableModel = new SubjectTableModel();
+        this.subjectTable = new JTable(tableModel);
         setLayout(new BorderLayout(10, 10));
         setBackground(UiTheme.BG_APP);
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));

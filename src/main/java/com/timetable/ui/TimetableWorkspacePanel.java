@@ -56,6 +56,7 @@ import java.io.File;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Main interactive timetable workspace:
@@ -91,8 +92,8 @@ public class TimetableWorkspacePanel extends JPanel {
 
     // Section-wise components
     private final JComboBox<String> sectionCombo = new JComboBox<>();
-    private final SectionGridModel sectionGridModel = new SectionGridModel();
-    private final JTable sectionGridTable = new JTable(sectionGridModel);
+    private final SectionGridModel sectionGridModel;
+    private final JTable sectionGridTable;
     private final JButton swapModeBtn = UiTheme.secondaryButton("Select & Swap Two Slots");
     private final JButton undoBtn = UiTheme.secondaryButton("Undo (0)");
     private final JButton substituteBtn = UiTheme.secondaryButton("1-Week Substitution");
@@ -104,24 +105,34 @@ public class TimetableWorkspacePanel extends JPanel {
 
     // Teacher-wise components
     private final JComboBox<String> teacherCombo = new JComboBox<>();
-    private final TeacherGridModel teacherGridModel = new TeacherGridModel();
-    private final JTable teacherGridTable = new JTable(teacherGridModel);
+    private final TeacherGridModel teacherGridModel;
+    private final JTable teacherGridTable;
 
     // Free-slot finder components
     private final JComboBox<Day> freeDayCombo = new JComboBox<>(Day.values());
     private final JComboBox<String> freePeriodCombo = new JComboBox<>();
-    private final FreeMatrixModel freeMatrixModel = new FreeMatrixModel();
-    private final JTable freeMatrixTable = new JTable(freeMatrixModel);
-    private final FreeTeacherListModel freeTeacherModel = new FreeTeacherListModel();
-    private final JTable freeTeacherTable = new JTable(freeTeacherModel);
+    private final FreeMatrixModel freeMatrixModel;
+    private final JTable freeMatrixTable;
+    private final FreeTeacherListModel freeTeacherModel;
+    private final JTable freeTeacherTable;
     private final JTextArea freeSectionsArea = new JTextArea(4, 30);
 
     private boolean isGenerating = false;
 
     public TimetableWorkspacePanel(DataStore dataStore, TimetableEditor editor, Runnable onDataChanged) {
-        this.dataStore = dataStore;
-        this.editor = editor;
+        this.dataStore = Objects.requireNonNull(dataStore, "dataStore must not be null");
+        this.editor = Objects.requireNonNull(editor, "editor must not be null");
         this.onDataChanged = onDataChanged;
+
+        // Create table models and JTables AFTER dataStore is assigned
+        this.sectionGridModel = new SectionGridModel();
+        this.sectionGridTable = new JTable(sectionGridModel);
+        this.teacherGridModel = new TeacherGridModel();
+        this.teacherGridTable = new JTable(teacherGridModel);
+        this.freeMatrixModel = new FreeMatrixModel();
+        this.freeMatrixTable = new JTable(freeMatrixModel);
+        this.freeTeacherModel = new FreeTeacherListModel();
+        this.freeTeacherTable = new JTable(freeTeacherModel);
         setLayout(new BorderLayout(8, 8));
         setBackground(UiTheme.BG_APP);
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));

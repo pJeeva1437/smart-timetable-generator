@@ -23,12 +23,24 @@ import com.timetable.scheduler.ClashValidator;
 import com.timetable.scheduler.ConstraintScheduler;
 import com.timetable.scheduler.GenerationResult;
 import com.timetable.scheduler.TimetableEditor;
+import com.timetable.ui.MainFrame;
 import com.timetable.util.ExportService;
 import com.timetable.util.PersistenceManager;
 import com.timetable.util.ReportGenerator;
 import com.timetable.util.SampleDataFactory;
 import com.timetable.util.WeekResolver;
 
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JTabbedPane;
+import javax.swing.JTable;
+import javax.swing.SwingUtilities;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.GraphicsEnvironment;
+import java.awt.Rectangle;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.nio.file.Files;
 import java.time.LocalDate;
@@ -56,6 +68,7 @@ public class TimetableTests {
         runTest("Constraint Scheduler on Sample Data (8 teachers, 3 levels, 6 sections, 10 subjects)", TimetableTests::testSampleDataGeneration);
         runTest("Alternating Week A / Week B & Holiday / 1-Week Substitution", TimetableTests::testWeekHandlingAndOverrides);
         runTest("Persistence (CSV/JSON) & PDF/CSV/TXT Export", TimetableTests::testPersistenceAndExport);
+        runTest("Swing MainFrame Construction & Full Tab Walkthrough", TimetableTests::testSwingGuiAndGenerateButton);
 
         System.out.println("\n--------------------------------------------------");
         System.out.printf("Tests Passed: %d | Tests Failed: %d%n", passed, failed);
@@ -370,6 +383,248 @@ public class TimetableTests {
         assertTrue(txtFile.length() > 200, "TXT file should not be empty");
         String pdfHeader = new String(Files.readAllBytes(pdfFile.toPath()), 0, 8, java.nio.charset.StandardCharsets.US_ASCII);
         assertTrue(pdfHeader.startsWith("%PDF-1.4"), "PDF file must start with %PDF-1.4");
+    }
+
+    private static void testSwingGuiAndGenerateButton() throws Exception {
+        if (GraphicsEnvironment.isHeadless()) {
+            return;
+        }
+        DataStore store = SampleDataFactory.createSampleDataStore();
+        File tempDir = Files.createTempDirectory("timetable_gui_test_").toFile();
+        PersistenceManager pm = new PersistenceManager(tempDir.getAbsolutePath());
+        final MainFrame[] holder = new MainFrame[1];
+
+        SwingUtilities.invokeAndWait(() -> {
+            MainFrame frame = new MainFrame(store, pm);
+            frame.setVisible(true);
+            holder[0] = frame;
+        });
+
+        MainFrame frame = holder[0];
+        try {
+            JButton generateBtn = findButton(frame, "Generate All Timetables");
+            assertTrue(generateBtn != null, "Generate All Timetables button must exist in MainFrame");
+
+            SwingUtilities.invokeAndWait(generateBtn::doClick);
+
+            long deadline = System.currentTimeMillis() + 10_000;
+            while (System.currentTimeMillis() < deadline) {
+                final boolean[] done = new boolean[1];
+                SwingUtilities.invokeAndWait(() -> done[0] = generateBtn.isEnabled() && hasGeneratedStatus(frame));
+                if (done[0]) {
+                    break;
+                }
+                Thread.sleep(50);
+            }
+
+            final boolean[] ok = new boolean[1];
+            SwingUtilities.invokeAndWait(() -> ok[0] = generateBtn.isEnabled() && hasGeneratedStatus(frame));
+            assertTrue(ok[0], "Clicking Generate All Timetables must finish and update status text");
+
+            Section hsA = store.findSectionById("HS-10-A");
+            int occupied = 0;
+            for (TimetableSlot[] row : hsA.getWeekAGrid()) {
+                for (TimetableSlot slot : row) {
+                    if (slot.isOccupiedTeachingSlot()) {
+                        occupied++;
+                    }
+                }
+            }
+            assertTrue(occupied > 0, "HS-10-A timetable grid must be populated after clicking Generate");
+
+            JTabbedPane mainTabs = findComponent(frame, JTabbedPane.class, 0);
+            JTabbedPane workspaceTabs = findComponent(frame, JTabbedPane.class, 1);
+            assertTrue(mainTabs != null && workspaceTabs != null, "Expected main and workspace JTabbedPanes");
+
+            // Click through Section-Wise, Teacher-Wise, Free Slots, Swap+Undo
+            @SuppressWarnings("unchecked")
+            JComboBox<String> sectionCombo = findComboWithPrefix(workspaceTabs, "HS-10-A");
+            assertTrue(sectionCombo != null && sectionCombo.getItemCount() == 6, "Section combo should list 6 sections");
+            SwingUtilities.invokeAndWait(() -> sectionCombo.setSelectedIndex(2));
+
+            SwingUtilities.invokeAndWait(() -> workspaceTabs.setSelectedIndex(1));
+            @SuppressWarnings("unchecked")
+            JComboBox<String> teacherCombo = findComboWithPrefix(workspaceTabs, "T01");
+            assertTrue(teacherCombo != null && teacherCombo.getItemCount() == 8, "Teacher combo should list 8 teachers");
+            SwingUtilities.invokeAndWait(() -> teacherCombo.setSelectedIndex(1));
+
+            SwingUtilities.invokeAndWait(() -> workspaceTabs.setSelectedIndex(2));
+
+            SwingUtilities.invokeAndWait(() -> {
+                workspaceTabs.setSelectedIndex(0);
+                sectionCombo.setSelectedIndex(0);
+            });
+            JTable sectionTable = findFirstTable(workspaceTabs);
+            assertTrue(sectionTable != null && sectionTable.getRowCount() == 6, "Section table must show 6 days");
+
+            int[] swapPair = findValidUiSwapPair(store, hsA);
+            assertTrue(swapPair != null, "Should find a valid non-lab swap pair in HS-10-A");
+            int r1 = swapPair[0], c1 = swapPair[1] + 1;
+            int r2 = swapPair[2], c2 = swapPair[3] + 1;
+            String origCode1 = hsA.getWeekAGrid()[r1][c1 - 1].getSubjectCode();
+            String origCode2 = hsA.getWeekAGrid()[r2][c2 - 1].getSubjectCode();
+
+            JButton swapBtn = findButton(frame, "Select & Swap Two Slots");
+            assertTrue(swapBtn != null, "Swap button must exist");
+            SwingUtilities.invokeAndWait(() -> {
+                swapBtn.doClick();
+                Rectangle rect1 = sectionTable.getCellRect(r1, c1, false);
+                sectionTable.dispatchEvent(new MouseEvent(sectionTable, MouseEvent.MOUSE_CLICKED,
+                        System.currentTimeMillis(), 0, rect1.x + 5, rect1.y + 5, 1, false));
+                Rectangle rect2 = sectionTable.getCellRect(r2, c2, false);
+                sectionTable.dispatchEvent(new MouseEvent(sectionTable, MouseEvent.MOUSE_CLICKED,
+                        System.currentTimeMillis(), 0, rect2.x + 5, rect2.y + 5, 1, false));
+            });
+
+            assertEquals(origCode2, hsA.getWeekAGrid()[r1][c1 - 1].getSubjectCode(), "UI swap must move slot 2 into slot 1");
+            assertEquals(origCode1, hsA.getWeekAGrid()[r2][c2 - 1].getSubjectCode(), "UI swap must move slot 1 into slot 2");
+
+            JButton undoBtn = findButton(frame, "Undo (1)");
+            assertTrue(undoBtn != null && undoBtn.isEnabled(), "Undo (1) button must be enabled after swap");
+            SwingUtilities.invokeAndWait(undoBtn::doClick);
+
+            assertEquals(origCode1, hsA.getWeekAGrid()[r1][c1 - 1].getSubjectCode(), "Undo button must restore slot 1");
+            assertEquals(origCode2, hsA.getWeekAGrid()[r2][c2 - 1].getSubjectCode(), "Undo button must restore slot 2");
+
+            // Click through every main tab: Teachers (1), Subjects (2), Classes & Sections (3), Reports (4), back to Timetable (0)
+            for (int tabIdx : new int[]{1, 2, 3, 4, 0}) {
+                final int idx = tabIdx;
+                SwingUtilities.invokeAndWait(() -> mainTabs.setSelectedIndex(idx));
+            }
+            SwingUtilities.invokeAndWait(() -> mainTabs.setSelectedIndex(4));
+            assertTrue(hasLabelContaining(mainTabs, "hrs"), "Reports tab must show average teacher hours");
+        } finally {
+            SwingUtilities.invokeAndWait(frame::dispose);
+        }
+    }
+
+    private static int[] findValidUiSwapPair(DataStore store, Section sec) {
+        TimetableSlot[][] grid = sec.getWeekAGrid();
+        for (int d1 = 0; d1 < grid.length; d1++) {
+            for (int p1 = 0; p1 < grid[d1].length; p1++) {
+                TimetableSlot s1 = grid[d1][p1];
+                if (!s1.isOccupiedTeachingSlot() || s1.getLabPart() > 0) {
+                    continue;
+                }
+                for (int d2 = 0; d2 < grid.length; d2++) {
+                    for (int p2 = 0; p2 < grid[d2].length; p2++) {
+                        if (d1 == d2 && p1 == p2) {
+                            continue;
+                        }
+                        TimetableSlot s2 = grid[d2][p2];
+                        if (s2.isBreakOrLunch() || s2.getLabPart() > 0) {
+                            continue;
+                        }
+                        if (s1.getSubjectCode().equals(s2.getSubjectCode())) {
+                            continue;
+                        }
+                        try {
+                            ClashValidator.validateSwap(store, sec, WeekParity.WEEK_A, d1, p1, d2, p2);
+                            return new int[]{d1, p1, d2, p2};
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static <T extends Component> T findComponent(Container root, Class<T> type, int skip) {
+        int[] counter = {0};
+        return findComponentRec(root, type, skip, counter);
+    }
+
+    private static <T extends Component> T findComponentRec(Container root, Class<T> type, int skip, int[] counter) {
+        for (Component c : root.getComponents()) {
+            if (type.isInstance(c)) {
+                if (counter[0] == skip) {
+                    return type.cast(c);
+                }
+                counter[0]++;
+            }
+            if (c instanceof Container child) {
+                T found = findComponentRec(child, type, skip, counter);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    @SuppressWarnings("rawtypes")
+    private static JComboBox findComboWithPrefix(Container root, String prefix) {
+        for (Component c : root.getComponents()) {
+            if (c instanceof JComboBox<?> combo && combo.getItemCount() > 0) {
+                Object first = combo.getItemAt(0);
+                if (first != null && first.toString().startsWith(prefix)) {
+                    return combo;
+                }
+            }
+            if (c instanceof Container child) {
+                JComboBox found = findComboWithPrefix(child, prefix);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static JTable findFirstTable(Container root) {
+        for (Component c : root.getComponents()) {
+            if (c instanceof JTable table && table.isShowing()) {
+                return table;
+            }
+            if (c instanceof Container child) {
+                JTable found = findFirstTable(child);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static JButton findButton(Container root, String text) {
+        for (Component c : root.getComponents()) {
+            if (c instanceof JButton b && text.equals(b.getText())) {
+                return b;
+            }
+            if (c instanceof Container child) {
+                JButton found = findButton(child, text);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasGeneratedStatus(Container root) {
+        for (Component c : root.getComponents()) {
+            if (c instanceof JLabel lbl && lbl.getText() != null
+                    && lbl.getText().contains("Generated conflict-free timetable")) {
+                return true;
+            }
+            if (c instanceof Container child && hasGeneratedStatus(child)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasLabelContaining(Container root, String needle) {
+        for (Component c : root.getComponents()) {
+            if (c instanceof JLabel lbl && lbl.getText() != null && lbl.getText().contains(needle)) {
+                return true;
+            }
+            if (c instanceof Container child && hasLabelContaining(child, needle)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @FunctionalInterface

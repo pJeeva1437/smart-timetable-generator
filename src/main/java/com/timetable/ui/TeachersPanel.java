@@ -34,6 +34,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Teacher Management Panel: add/edit/delete teachers, assign teachable subjects,
@@ -43,8 +44,8 @@ public class TeachersPanel extends JPanel {
     private final DataStore dataStore;
     private final Runnable onDataChanged;
 
-    private final TeacherTableModel tableModel = new TeacherTableModel();
-    private final JTable teacherTable = new JTable(tableModel);
+    private final TeacherTableModel tableModel;
+    private final JTable teacherTable;
 
     private final JTextField idField = new JTextField(10);
     private final JTextField nameField = new JTextField(18);
@@ -55,12 +56,16 @@ public class TeachersPanel extends JPanel {
 
     // 2D unavailability editor grid
     private boolean[][] editingUnavailable = new boolean[Teacher.MAX_DAYS][Teacher.MAX_PERIODS];
-    private final UnavailabilityTableModel unavailModel = new UnavailabilityTableModel();
-    private final JTable unavailTable = new JTable(unavailModel);
+    private final UnavailabilityTableModel unavailModel;
+    private final JTable unavailTable;
 
     public TeachersPanel(DataStore dataStore, Runnable onDataChanged) {
-        this.dataStore = dataStore;
+        this.dataStore = Objects.requireNonNull(dataStore, "dataStore must not be null");
         this.onDataChanged = onDataChanged;
+        this.tableModel = new TeacherTableModel();
+        this.teacherTable = new JTable(tableModel);
+        this.unavailModel = new UnavailabilityTableModel();
+        this.unavailTable = new JTable(unavailModel);
         setLayout(new BorderLayout(10, 10));
         setBackground(UiTheme.BG_APP);
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));

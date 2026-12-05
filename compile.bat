@@ -1,5 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
+cd /d "%~dp0"
 
 where javac >nul 2>nul
 if errorlevel 1 (
