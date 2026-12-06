@@ -2,21 +2,19 @@ package com.timetable.model;
 
 /**
  * OOP CONCEPT: Inheritance + Polymorphism (LabSubject extends Subject)
- * Lab subjects schedule 2 consecutive teaching periods per lab block (blockSize = 2),
- * plus an optional 1-period lab follow-up when weekly hours are odd (e.g., 3 = 2 consecutive + 1).
+ * Lab subjects require 2 consecutive teaching periods per block (blockSize = 2)
+ * and receive high priority so consecutive non-break slots are reserved early.
  */
 public class LabSubject extends Subject {
     public static final int LAB_CONSECUTIVE_BLOCK = 2;
 
-    public LabSubject(String code, String name, Department department,
-                      int baseWeeklyPeriods, boolean keySubject, WeekParity weekParity) {
-        super(code, name, SubjectType.LAB, department, baseWeeklyPeriods, keySubject, weekParity);
+    public LabSubject(String code, String name, int baseWeeklyPeriods) {
+        super(code, name, SubjectType.LAB, baseWeeklyPeriods);
     }
 
     @Override
     public int getPeriodsPerWeek() {
-        int periods = isKeySubject() ? getBaseWeeklyPeriods() + 2 : getBaseWeeklyPeriods();
-        return Math.max(LAB_CONSECUTIVE_BLOCK, periods);
+        return Math.max(LAB_CONSECUTIVE_BLOCK, getBaseWeeklyPeriods());
     }
 
     @Override
@@ -26,6 +24,6 @@ public class LabSubject extends Subject {
 
     @Override
     public int getPriority() {
-        return isKeySubject() ? 95 : 85;
+        return 85;
     }
 }

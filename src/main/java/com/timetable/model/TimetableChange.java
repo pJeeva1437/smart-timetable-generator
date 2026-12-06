@@ -1,25 +1,23 @@
 package com.timetable.model;
 
 /**
- * OOP CONCEPT: Command/Snapshot record stored on java.util.Stack for manual edit UNDO.
+ * OOP CONCEPT: Snapshot record stored on java.util.Stack for manual edit UNDO.
  */
 public class TimetableChange {
-    private final String sectionId;
-    private final WeekParity weekParity;
+    private final String classId;
     private final int day1;
     private final int period1;
-    private final TimetableSlot previousSlot1;
+    private final Slot previousSlot1;
     private final int day2;
     private final int period2;
-    private final TimetableSlot previousSlot2;
+    private final Slot previousSlot2;
     private final String description;
 
-    public TimetableChange(String sectionId, WeekParity weekParity,
-                           int day1, int period1, TimetableSlot previousSlot1,
-                           int day2, int period2, TimetableSlot previousSlot2,
+    public TimetableChange(String classId,
+                           int day1, int period1, Slot previousSlot1,
+                           int day2, int period2, Slot previousSlot2,
                            String description) {
-        this.sectionId = sectionId;
-        this.weekParity = weekParity;
+        this.classId = classId;
         this.day1 = day1;
         this.period1 = period1;
         this.previousSlot1 = previousSlot1 != null ? previousSlot1.copy() : null;
@@ -29,12 +27,8 @@ public class TimetableChange {
         this.description = description;
     }
 
-    public String getSectionId() {
-        return sectionId;
-    }
-
-    public WeekParity getWeekParity() {
-        return weekParity;
+    public String getClassId() {
+        return classId;
     }
 
     public int getDay1() {
@@ -45,7 +39,7 @@ public class TimetableChange {
         return period1;
     }
 
-    public TimetableSlot getPreviousSlot1() {
+    public Slot getPreviousSlot1() {
         return previousSlot1;
     }
 
@@ -57,7 +51,7 @@ public class TimetableChange {
         return period2;
     }
 
-    public TimetableSlot getPreviousSlot2() {
+    public Slot getPreviousSlot2() {
         return previousSlot2;
     }
 

@@ -5,8 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * OOP CONCEPT: Dual collection storage (ArrayList AND arrays of objects Teacher[], Subject[], Section[]).
- * Central in-memory repository shared across scheduler, persistence, reports, and UI.
+ * OOP CONCEPT: Dual collection storage (ArrayList AND arrays of objects Teacher[], Subject[], ClassSection[]).
  */
 public class DataStore {
     private final ArrayList<Teacher> teachers = new ArrayList<>();
@@ -15,20 +14,17 @@ public class DataStore {
     private final ArrayList<Subject> subjects = new ArrayList<>();
     private Subject[] subjectsArray = new Subject[0];
 
-    private final ArrayList<Section> sections = new ArrayList<>();
-    private Section[] sectionsArray = new Section[0];
+    private final ArrayList<ClassSection> classes = new ArrayList<>();
+    private ClassSection[] classesArray = new ClassSection[0];
 
     private TimetableConfig config = new TimetableConfig();
-    private final ArrayList<Holiday> holidays = new ArrayList<>();
-    private final ArrayList<SubstitutionOverride> substitutionOverrides = new ArrayList<>();
 
     public void syncArrays() {
         teachersArray = teachers.toArray(new Teacher[0]);
         subjectsArray = subjects.toArray(new Subject[0]);
-        sectionsArray = sections.toArray(new Section[0]);
+        classesArray = classes.toArray(new ClassSection[0]);
     }
 
-    // Teacher operations
     public ArrayList<Teacher> getTeachers() {
         return teachers;
     }
@@ -59,6 +55,13 @@ public class DataStore {
 
     public void removeTeacher(String teacherId) {
         teachers.removeIf(t -> t.getId().equalsIgnoreCase(teacherId));
+        for (ClassSection cls : classes) {
+            for (String code : cls.getSubjectCodeArray()) {
+                if (teacherId.equalsIgnoreCase(cls.getSubjectTeacherMap().get(code))) {
+                    cls.assignSubject(code, "");
+                }
+            }
+        }
         syncArrays();
     }
 
@@ -74,7 +77,6 @@ public class DataStore {
         return null;
     }
 
-    // Subject operations
     public ArrayList<Subject> getSubjects() {
         return subjects;
     }
@@ -103,11 +105,6 @@ public class DataStore {
         syncArrays();
     }
 
-    public void removeSubject(String code) {
-        subjects.removeIf(s -> s.getCode().equalsIgnoreCase(code));
-        syncArrays();
-    }
-
     public Subject findSubjectByCode(String code) {
         if (code == null) {
             return null;
@@ -120,47 +117,58 @@ public class DataStore {
         return null;
     }
 
-    // Section operations
-    public ArrayList<Section> getSections() {
-        return sections;
+    public Subject findSubjectByName(String name) {
+        if (name == null) {
+            return null;
+        }
+        for (Subject s : subjectsArray) {
+            if (s.getName().equalsIgnoreCase(name.trim())) {
+                return s;
+            }
+        }
+        return null;
     }
 
-    public Section[] getSectionsArray() {
-        return Arrays.copyOf(sectionsArray, sectionsArray.length);
+    public ArrayList<ClassSection> getClasses() {
+        return classes;
     }
 
-    public void setSections(List<Section> list) {
-        sections.clear();
+    public ClassSection[] getClassesArray() {
+        return Arrays.copyOf(classesArray, classesArray.length);
+    }
+
+    public void setClasses(List<ClassSection> list) {
+        classes.clear();
         if (list != null) {
-            sections.addAll(list);
+            classes.addAll(list);
         }
         syncArrays();
     }
 
-    public void addOrUpdateSection(Section section) {
-        for (int i = 0; i < sections.size(); i++) {
-            if (sections.get(i).getId().equalsIgnoreCase(section.getId())) {
-                sections.set(i, section);
+    public void addOrUpdateClass(ClassSection cls) {
+        for (int i = 0; i < classes.size(); i++) {
+            if (classes.get(i).getId().equalsIgnoreCase(cls.getId())) {
+                classes.set(i, cls);
                 syncArrays();
                 return;
             }
         }
-        sections.add(section);
+        classes.add(cls);
         syncArrays();
     }
 
-    public void removeSection(String sectionId) {
-        sections.removeIf(sec -> sec.getId().equalsIgnoreCase(sectionId));
+    public void removeClass(String classId) {
+        classes.removeIf(c -> c.getId().equalsIgnoreCase(classId));
         syncArrays();
     }
 
-    public Section findSectionById(String id) {
+    public ClassSection findClassById(String id) {
         if (id == null) {
             return null;
         }
-        for (Section s : sectionsArray) {
-            if (s.getId().equalsIgnoreCase(id.trim())) {
-                return s;
+        for (ClassSection c : classesArray) {
+            if (c.getId().equalsIgnoreCase(id.trim())) {
+                return c;
             }
         }
         return null;
@@ -172,13 +180,5 @@ public class DataStore {
 
     public void setConfig(TimetableConfig config) {
         this.config = config != null ? config : new TimetableConfig();
-    }
-
-    public ArrayList<Holiday> getHolidays() {
-        return holidays;
-    }
-
-    public ArrayList<SubstitutionOverride> getSubstitutionOverrides() {
-        return substitutionOverrides;
     }
 }

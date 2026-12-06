@@ -1,30 +1,32 @@
-# Smart Timetable Generator
+# Smart Timetable Generator (Availability-Based)
 
-A plain Java (JDK 17+) Swing desktop application that automatically generates conflict-free timetables for **High School (8th–10th Std)**, **Undergraduate (UG)**, and **Postgraduate (PG)** sections with dynamic real-time daily schedules.
+A plain Java (JDK 17+) Swing desktop application that generates clash-free school and college timetables strictly from each teacher's **availability grid** and each class's subject requirements.
 
-## Default Daily Schedule (Configurable)
-All start and end times are computed dynamically from the configured start time (`09:30`), period duration (`60` min), teaching period count (`6`), and break/lunch positions and lengths:
-- `P1 09:30-10:30`
-- `P2 10:30-11:30`
-- `BREAK 11:30-11:50` (20 minutes, non-teaching)
-- `P3 11:50-12:50`
-- `P4 12:50-13:50`
-- `LUNCH 13:50-14:30` (40 minutes, non-teaching)
-- `P5 14:30-15:30`
-- `P6 15:30-16:30`
+## 6-Step Workflow
 
-## Features & Tabs
-1. **Teachers**: Add/edit/delete teachers, multi-select teachable subjects, multi-select **Standards & Sections** taught with periods/week per combination, and toggle unavailable slots on a 2D time grid.
-2. **Subjects**: Manage `CORE`, `LAB`, and `ELECTIVE` subjects. Key subjects receive extra weekly hours (e.g., `6` vs normal `4`) and early-period preference; labs schedule `2` consecutive non-break periods (e.g., `3` periods = 2 consecutive + 1).
-3. **Classes & Sections**: Manage sections with human-readable standard labels (`8th Std A`, `10th Std B`, `UG 2nd Year CSE A`, `PG 1st Year MCA A`) and subject-teacher mappings.
-4. **Generate Timetable**: Run demand-vs-capacity pre-checks, edit Schedule Settings, launch background generation (`GenerationThread` with progress bar), manage date Holidays, search Free Slots for substitutions, and export all timetables to TXT/PDF.
-5. **Section-wise**: View section schedules with Subject, Teacher name, and Period time; swap slots with clash validation and `Stack`-based **UNDO**; apply 1-week teacher substitutions; export CSV or print.
-6. **Teacher-wise**: View each teacher's schedule across all standards/sections (`10th Std B - Mathematics | 09:30-10:30`) plus a summary table of standards/sections handled and weekly periods.
-7. **Reports**: View total weekly periods, **periods per standard**, average teacher workload, unassigned subjects, and utilization metrics.
+1. **Step 1 — Teachers & Availability**
+   - Add/edit teachers (`ID`, `Name`, `Max Periods/Day`, `Subjects they can teach`).
+   - Click cells on the **2D Availability Grid** (Mon–Sat × Periods) to toggle **Available** / **Not available**, or use **"Mark whole day unavailable"**, **"Mark period unavailable for all days"**, and **"All available"**.
+   - Live total available slots counter.
 
-## Sample Dataset (`data/`)
-- **10 teachers**, **3 levels** (High School 8th–10th, UG, PG), **8 sections**, **12 subjects**.
-- Maths, Science, English (High School) and Data Structures / Machine Learning (UG/PG) are marked as key subjects.
+2. **Step 2 — Classes**
+   - Add classes with a standard label (e.g., `8th Std A`, `10th Std B`, `UG 2nd Year CSE A`, `PG 1st Year MCA A`) and level (`HIGH_SCHOOL`, `UG`, `PG`).
+   - Assign subjects (`Normal`, `KEY`, `Lab`), weekly periods (`KEY` = 6, `Normal` = 4, `Lab` = 2 consecutive), and a teacher from a dropdown filtered to qualified teachers for that subject.
+
+3. **Step 3 — Check Availability**
+   - Automatic feasibility check comparing every teacher's required weekly periods vs. available slots and every class's required periods vs. available teaching slots, showing Green/Red statuses and actionable warnings.
+   - Use **Load Infeasible Demo** in the header to demonstrate shortage detection, or **Load Sample Data** for the feasible 10-teacher / 8-class / 12-subject dataset.
+
+4. **Step 4 — Generate**
+   - Click **Generate Timetable** to run the backtracking constraint solver (with retry-limited heuristic fallback) on a background `Thread` with a live progress bar.
+   - Editable **Schedule Settings** compute daily times dynamically from `09:30` start time, `60`-min periods, `20`-min break (`11:30-11:50`), and `40`-min lunch (`13:50-14:30`).
+
+5. **Step 5 — View & Adjust**
+   - **Class-wise Timetable**: View any class with Subject, Teacher name, and Period times. Manually swap two slots (validated against teacher availability, clashes, and daily max) with **Undo**.
+   - **Teacher-wise Timetable**: View any teacher's schedule across all standards/sections (e.g., `10th Std B - Mathematics`), with **Free** periods highlighted, plus a summary table (`Standard / Section -> Subject -> Periods/Week`).
+
+6. **Step 6 — Export**
+   - Export class-wise and teacher-wise timetables to **CSV** and printable **TXT** files (with real period times included).
 
 ## How to Compile, Test, and Run
 ```bat

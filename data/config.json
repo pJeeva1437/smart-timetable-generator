@@ -7,7 +7,5 @@
   "breakDurationMinutes": 20,
   "lunchAfterTeachingPeriod": 4,
   "lunchDurationMinutes": 40,
-  "morningPeriodCutoff": 3,
-  "alternatingWeeksEnabled": false,
-  "semesterStartDate": "2026-01-05"
+  "morningPeriodCutoff": 3
 }

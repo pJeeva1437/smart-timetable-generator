@@ -1,39 +1,25 @@
 package com.timetable.ui;
 
+import com.timetable.model.ClassSection;
 import com.timetable.model.DataStore;
-import com.timetable.model.Day;
-import com.timetable.model.Holiday;
-import com.timetable.model.Section;
-import com.timetable.model.Teacher;
 import com.timetable.model.TimetableConfig;
-import com.timetable.model.WeekParity;
-import com.timetable.scheduler.ClashValidator;
+import com.timetable.scheduler.AvailabilityReport;
 import com.timetable.scheduler.ConstraintScheduler;
 import com.timetable.scheduler.GenerationResult;
 import com.timetable.scheduler.GenerationThread;
 import com.timetable.scheduler.TimetableEditor;
-import com.timetable.util.ExportService;
-import com.timetable.util.WeekResolver;
 
 import javax.swing.BorderFactory;
-import javax.swing.Box;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
 import javax.swing.JDialog;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
-import javax.swing.JSplitPane;
-import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import javax.swing.filechooser.FileNameExtensionFilter;
-import javax.swing.table.AbstractTableModel;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -42,61 +28,36 @@ import java.awt.Frame;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.io.File;
-import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
 /**
- * Generate Timetable Tab:
- * - Configurable real-time daily schedule settings
- * - Pre-generation demand vs capacity diagnostics
- * - Background multithreaded GenerationThread with progress bar
- * - Holidays manager, TXT/PDF export, and Free-Slot Finder for substitutions
+ * STEP 4 - GENERATE
+ * - One primary button: "Generate Timetable" running in background GenerationThread with progress bar
+ * - Editable Schedule Settings (start time, period length, break/lunch positions and lengths)
+ * - Reports exact failures & suggested fixes if any subject cannot be placed
  */
 public class GeneratePanel extends JPanel {
     private final DataStore dataStore;
     private final TimetableEditor editor;
-    private final Runnable onDataChanged;
+    private final Runnable onGenerated;
 
-    private final JButton generateBtn = UiTheme.primaryButton("Generate All Timetables");
-    private final JButton preCheckBtn = UiTheme.secondaryButton("Check Demand vs Capacity");
+    private final JButton generateBtn = UiTheme.primaryButton("Generate Timetable");
     private final JButton settingsBtn = UiTheme.secondaryButton("Schedule Settings");
-    private final JButton holidaysBtn = UiTheme.secondaryButton("Holidays");
-    private final JButton exportTxtBtn = UiTheme.secondaryButton("Export All TXT");
-    private final JButton exportPdfBtn = UiTheme.secondaryButton("Export All PDF");
-
     private final JLabel scheduleSummaryLabel = new JLabel();
+    private final JLabel feasibilityStatusLabel = new JLabel();
     private final JProgressBar progressBar = new JProgressBar();
-    private final JLabel statusLabel = new JLabel("Ready.");
-    private final JTextArea logArea = new JTextArea(6, 50);
-
-    // Free-slot substitution finder
-    private final JComboBox<Day> freeDayCombo = new JComboBox<>(Day.values());
-    private final JComboBox<String> freePeriodCombo = new JComboBox<>();
-    private final FreeMatrixModel freeMatrixModel;
-    private final JTable freeMatrixTable;
-    private final FreeTeacherListModel freeTeacherModel;
-    private final JTable freeTeacherTable;
-    private final JTextArea freeSectionsArea = new JTextArea(2, 30);
+    private final JLabel statusLabel = new JLabel("Ready to generate.");
+    private final JTextArea outputLog = new JTextArea(16, 60);
 
     private boolean isGenerating = false;
 
-    public GeneratePanel(DataStore dataStore, TimetableEditor editor, Runnable onDataChanged) {
+    public GeneratePanel(DataStore dataStore, TimetableEditor editor, Runnable onGenerated) {
         this.dataStore = Objects.requireNonNull(dataStore, "dataStore must not be null");
         this.editor = Objects.requireNonNull(editor, "editor must not be null");
-        this.onDataChanged = onDataChanged;
+        this.onGenerated = onGenerated;
 
-        this.freeMatrixModel = new FreeMatrixModel();
-        this.freeMatrixTable = new JTable(freeMatrixModel);
-        this.freeTeacherModel = new FreeTeacherListModel();
-        this.freeTeacherTable = new JTable(freeTeacherModel);
-
-        setLayout(new BorderLayout(8, 8));
+        setLayout(new BorderLayout(10, 10));
         setBackground(UiTheme.BG_APP);
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
@@ -105,109 +66,47 @@ public class GeneratePanel extends JPanel {
     }
 
     private void buildUi() {
-        JPanel topCard = new JPanel(new BorderLayout(6, 6));
+        JPanel topCard = new JPanel(new BorderLayout(8, 8));
         topCard.setBackground(UiTheme.BG_CARD);
-        topCard.setBorder(UiTheme.cardBorder("Timetable Generation & Daily Schedule Settings"));
+        topCard.setBorder(UiTheme.cardBorder("Step 4: Generate Clash-Free Timetable"));
 
-        JPanel btnBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        JPanel btnBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
         btnBar.setBackground(UiTheme.BG_CARD);
         generateBtn.setBackground(UiTheme.ACCENT_GREEN);
         btnBar.add(generateBtn);
-        btnBar.add(preCheckBtn);
         btnBar.add(settingsBtn);
-        btnBar.add(holidaysBtn);
-        btnBar.add(Box.createHorizontalStrut(8));
-        btnBar.add(exportTxtBtn);
-        btnBar.add(exportPdfBtn);
+        btnBar.add(feasibilityStatusLabel);
 
         scheduleSummaryLabel.setFont(UiTheme.FONT_SMALL);
         scheduleSummaryLabel.setForeground(UiTheme.PRIMARY_DARK);
-        scheduleSummaryLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+        scheduleSummaryLabel.setBorder(BorderFactory.createEmptyBorder(2, 8, 2, 8));
 
-        JPanel statusRow = new JPanel(new BorderLayout(10, 4));
-        statusRow.setBackground(UiTheme.BG_CARD);
+        JPanel progressRow = new JPanel(new BorderLayout(10, 4));
+        progressRow.setBackground(UiTheme.BG_CARD);
         statusLabel.setFont(UiTheme.FONT_BOLD);
-        progressBar.setPreferredSize(new Dimension(220, 18));
+        progressBar.setPreferredSize(new Dimension(240, 20));
         progressBar.setVisible(false);
-        statusRow.add(statusLabel, BorderLayout.CENTER);
-        statusRow.add(progressBar, BorderLayout.EAST);
+        progressRow.add(statusLabel, BorderLayout.CENTER);
+        progressRow.add(progressBar, BorderLayout.EAST);
 
         topCard.add(btnBar, BorderLayout.NORTH);
         topCard.add(scheduleSummaryLabel, BorderLayout.CENTER);
-        topCard.add(statusRow, BorderLayout.SOUTH);
+        topCard.add(progressRow, BorderLayout.SOUTH);
 
-        logArea.setEditable(false);
-        logArea.setFont(UiTheme.FONT_REGULAR);
-        logArea.setLineWrap(true);
-        logArea.setWrapStyleWord(true);
+        outputLog.setEditable(false);
+        outputLog.setFont(UiTheme.FONT_REGULAR);
+        outputLog.setLineWrap(true);
+        outputLog.setWrapStyleWord(true);
         JPanel logCard = new JPanel(new BorderLayout());
         logCard.setBackground(UiTheme.BG_CARD);
-        logCard.setBorder(UiTheme.cardBorder("Generation & Constraint Diagnostics"));
-        logCard.add(new JScrollPane(logArea), BorderLayout.CENTER);
-
-        // Free-slot finder section
-        JPanel freeCard = new JPanel(new BorderLayout(6, 6));
-        freeCard.setBackground(UiTheme.BG_CARD);
-        freeCard.setBorder(UiTheme.cardBorder("Free Slots & Substitution Finder"));
-
-        JPanel freeControls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
-        freeControls.setBackground(UiTheme.BG_CARD);
-        freeControls.add(new JLabel("Day:"));
-        freeControls.add(freeDayCombo);
-        freeControls.add(new JLabel("Period:"));
-        freeControls.add(freePeriodCombo);
-        JButton lookupBtn = UiTheme.primaryButton("Find Free Teachers");
-        lookupBtn.addActionListener(e -> refreshFreeSlotLookup());
-        freeControls.add(lookupBtn);
-
-        UiTheme.styleTable(freeMatrixTable, 26);
-        freeMatrixTable.setCellSelectionEnabled(true);
-        freeMatrixTable.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                int r = freeMatrixTable.rowAtPoint(e.getPoint());
-                int c = freeMatrixTable.columnAtPoint(e.getPoint());
-                if (r >= 0 && c > 0) {
-                    freeDayCombo.setSelectedIndex(r);
-                    freePeriodCombo.setSelectedIndex(c - 1);
-                    refreshFreeSlotLookup();
-                }
-            }
-        });
-
-        UiTheme.styleTable(freeTeacherTable, 24);
-        freeSectionsArea.setEditable(false);
-        freeSectionsArea.setFont(UiTheme.FONT_SMALL);
-        freeSectionsArea.setBorder(BorderFactory.createTitledBorder("Sections FREE at Selected Slot"));
-
-        JPanel freeRight = new JPanel(new BorderLayout(4, 4));
-        freeRight.setBackground(UiTheme.BG_CARD);
-        freeRight.add(new JScrollPane(freeTeacherTable), BorderLayout.CENTER);
-        freeRight.add(new JScrollPane(freeSectionsArea), BorderLayout.SOUTH);
-
-        JSplitPane freeSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,
-                new JScrollPane(freeMatrixTable), freeRight);
-        freeSplit.setResizeWeight(0.52);
-
-        freeCard.add(freeControls, BorderLayout.NORTH);
-        freeCard.add(freeSplit, BorderLayout.CENTER);
-
-        JSplitPane mainSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, logCard, freeCard);
-        mainSplit.setResizeWeight(0.38);
+        logCard.setBorder(UiTheme.cardBorder("Generation Output & Constraint Diagnostics"));
+        logCard.add(new JScrollPane(outputLog), BorderLayout.CENTER);
 
         add(topCard, BorderLayout.NORTH);
-        add(mainSplit, BorderLayout.CENTER);
+        add(logCard, BorderLayout.CENTER);
 
-        wireEvents();
-    }
-
-    private void wireEvents() {
-        generateBtn.addActionListener(e -> startBackgroundGeneration());
-        preCheckBtn.addActionListener(e -> runPreCheck());
+        generateBtn.addActionListener(e -> onGenerateClicked());
         settingsBtn.addActionListener(e -> openSettingsDialog());
-        holidaysBtn.addActionListener(e -> openHolidaysDialog());
-        exportTxtBtn.addActionListener(e -> exportTxt());
-        exportPdfBtn.addActionListener(e -> exportPdf());
     }
 
     public final void refresh() {
@@ -221,52 +120,50 @@ public class GeneratePanel extends JPanel {
         }
         scheduleSummaryLabel.setText(sb.toString());
 
-        freeDayCombo.removeAllItems();
-        for (Day d : Day.activeDays(cfg.getWorkingDays())) {
-            freeDayCombo.addItem(d);
-        }
-        freePeriodCombo.removeAllItems();
-        for (int p = 0; p < cfg.getPeriodsPerDay(); p++) {
-            freePeriodCombo.addItem(cfg.getPeriodHeader(p));
-        }
-        freeMatrixModel.fireTableStructureChanged();
-        refreshFreeSlotLookup();
-    }
-
-    private void runPreCheck() {
-        ConstraintScheduler scheduler = new ConstraintScheduler();
-        List<String> issues = scheduler.checkDemandVsCapacity(dataStore);
-        if (issues.isEmpty()) {
-            logArea.setText("Pre-Check OK: Total demand fits within section and teacher capacities across "
-                    + dataStore.getSections().size() + " sections and "
-                    + dataStore.getTeachers().size() + " teachers.");
-            statusLabel.setText("Feasibility check passed.");
+        AvailabilityReport avail = new ConstraintScheduler().checkAvailability(dataStore);
+        if (avail.isAllPassed()) {
+            feasibilityStatusLabel.setText("Step 3 Check: PASSED");
+            feasibilityStatusLabel.setForeground(UiTheme.ACCENT_GREEN);
         } else {
-            StringBuilder sb = new StringBuilder("PRE-CHECK ISSUES DETECTED (" + issues.size() + "):\n");
-            for (String issue : issues) {
-                sb.append(" - ").append(issue).append("\n");
-            }
-            logArea.setText(sb.toString());
-            statusLabel.setText("Feasibility check found " + issues.size() + " issue(s).");
+            feasibilityStatusLabel.setText("Step 3 Check: " + avail.warnings.size() + " WARNING(S)");
+            feasibilityStatusLabel.setForeground(UiTheme.ACCENT_RED);
         }
+        feasibilityStatusLabel.setFont(UiTheme.FONT_BOLD);
     }
 
-    private void startBackgroundGeneration() {
+    private void onGenerateClicked() {
         if (isGenerating) {
             return;
         }
+        AvailabilityReport avail = new ConstraintScheduler().checkAvailability(dataStore);
+        if (!avail.isAllPassed()) {
+            StringBuilder warn = new StringBuilder("Availability checks found issues in Step 3:\n\n");
+            for (int i = 0; i < Math.min(5, avail.warnings.size()); i++) {
+                warn.append(" - ").append(avail.warnings.get(i)).append("\n");
+            }
+            if (avail.warnings.size() > 5) {
+                warn.append(" ...and ").append(avail.warnings.size() - 5).append(" more.\n");
+            }
+            warn.append("\nAttempt partial generation anyway?");
+            int choice = JOptionPane.showConfirmDialog(this, warn.toString(),
+                    "Availability Check Warning", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (choice != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+
         isGenerating = true;
         generateBtn.setEnabled(false);
         progressBar.setVisible(true);
         progressBar.setIndeterminate(true);
-        statusLabel.setText("Running background scheduler thread...");
-        logArea.setText("Starting timetable generation...\n");
+        statusLabel.setText("Generating timetable in background thread...");
+        outputLog.setText("Starting GenerationThread...\n");
 
         GenerationThread worker = new GenerationThread(
                 dataStore,
                 msg -> SwingUtilities.invokeLater(() -> {
                     statusLabel.setText(msg);
-                    logArea.append(msg + "\n");
+                    outputLog.append(msg + "\n");
                 }),
                 result -> SwingUtilities.invokeLater(() -> onGenerationComplete(result))
         );
@@ -284,31 +181,26 @@ public class GeneratePanel extends JPanel {
         StringBuilder sb = new StringBuilder();
         sb.append(result.getSummaryMessage()).append("\n");
         if (!result.getUnmetConstraints().isEmpty()) {
-            sb.append("\nUNMET CONSTRAINTS / IMPOSSIBILITIES:\n");
+            sb.append("\nFAILED / UNMET CONSTRAINTS:\n");
             for (String u : result.getUnmetConstraints()) {
                 sb.append(" - ").append(u).append("\n");
             }
         }
         if (!result.getWarnings().isEmpty()) {
-            sb.append("\nSOFT CONSTRAINT NOTICES:\n");
+            sb.append("\nKEY SUBJECT PLACEMENT NOTES:\n");
             for (String w : result.getWarnings()) {
                 sb.append(" - ").append(w).append("\n");
             }
         }
-        logArea.setText(sb.toString());
+        outputLog.setText(sb.toString());
 
         refresh();
-        onDataChanged.run();
-
-        if (!result.getUnmetConstraints().isEmpty()) {
-            JOptionPane.showMessageDialog(this, new JScrollPane(new JTextArea(sb.toString(), 12, 55)),
-                    "Generation Completed With Issues", JOptionPane.WARNING_MESSAGE);
-        }
+        onGenerated.run();
     }
 
     private void openSettingsDialog() {
         TimetableConfig cfg = dataStore.getConfig();
-        JDialog dlg = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Schedule Settings", true);
+        JDialog dlg = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Daily Schedule Settings", true);
         dlg.setLayout(new BorderLayout(10, 10));
 
         JPanel form = new JPanel(new GridBagLayout());
@@ -326,8 +218,6 @@ public class GeneratePanel extends JPanel {
         JTextField lunchAfterField = new JTextField(String.valueOf(cfg.getLunchAfterTeachingPeriod()), 8);
         JTextField lunchLenField = new JTextField(String.valueOf(cfg.getLunchDurationMinutes()), 8);
         JTextField morningField = new JTextField(String.valueOf(cfg.getMorningPeriodCutoff() + 1), 8);
-        JCheckBox altCheck = new JCheckBox("Enable Alternating Week A / Week B", cfg.isAlternatingWeeksEnabled());
-        JTextField semStartField = new JTextField(cfg.getSemesterStartDate().toString(), 12);
 
         addRow(form, gc, 0, "Working Days (5=Mon-Fri, 6=Mon-Sat):", daysField);
         addRow(form, gc, 1, "Teaching Periods Per Day (3-9):", teachPeriodsField);
@@ -338,11 +228,6 @@ public class GeneratePanel extends JPanel {
         addRow(form, gc, 6, "Lunch After Teaching Period # (0=none):", lunchAfterField);
         addRow(form, gc, 7, "Lunch Length (minutes, e.g. 40):", lunchLenField);
         addRow(form, gc, 8, "Morning Cutoff Slot Index (1-based):", morningField);
-        addRow(form, gc, 9, "Semester Start Date (YYYY-MM-DD):", semStartField);
-        gc.gridx = 0;
-        gc.gridy = 10;
-        gc.gridwidth = 2;
-        form.add(altCheck, gc);
 
         JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         JButton cancel = UiTheme.secondaryButton("Cancel");
@@ -359,7 +244,6 @@ public class GeneratePanel extends JPanel {
                 int lunchAfter = Integer.parseInt(lunchAfterField.getText().trim());
                 int lunchLen = Integer.parseInt(lunchLenField.getText().trim());
                 int morning = Integer.parseInt(morningField.getText().trim()) - 1;
-                LocalDate semStart = LocalDate.parse(semStartField.getText().trim());
 
                 cfg.setWorkingDays(days);
                 cfg.setTeachingPeriodsPerDay(teachPeriods);
@@ -370,20 +254,18 @@ public class GeneratePanel extends JPanel {
                 cfg.setLunchAfterTeachingPeriod(lunchAfter);
                 cfg.setLunchDurationMinutes(lunchLen);
                 cfg.setMorningPeriodCutoff(morning);
-                cfg.setAlternatingWeeksEnabled(altCheck.isSelected());
-                cfg.setSemesterStartDate(semStart);
 
-                for (Section sec : dataStore.getSectionsArray()) {
-                    sec.initEmptyGrids(cfg.getWorkingDays(), cfg.getPeriodsPerDay(),
+                for (ClassSection cls : dataStore.getClassesArray()) {
+                    cls.initEmptyGrid(cfg.getWorkingDays(), cfg.getPeriodsPerDay(),
                             cfg.getBreakPeriodIndex(), cfg.getLunchPeriodIndex());
                 }
                 editor.clearHistory();
                 refresh();
-                onDataChanged.run();
-                statusLabel.setText("Schedule settings updated. Click 'Generate All Timetables' to regenerate.");
+                onGenerated.run();
+                statusLabel.setText("Schedule settings updated. Click 'Generate Timetable'.");
                 dlg.dispose();
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(dlg, "Invalid setting: " + ex.getMessage(), "Validation Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(dlg, "Invalid input: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         });
         btns.add(cancel);
@@ -403,200 +285,5 @@ public class GeneratePanel extends JPanel {
         panel.add(new JLabel(label), gc);
         gc.gridx = 1;
         panel.add(comp, gc);
-    }
-
-    private void openHolidaysDialog() {
-        JDialog dlg = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Manage Holidays by Date", true);
-        dlg.setLayout(new BorderLayout(8, 8));
-
-        AbstractTableModel model = new AbstractTableModel() {
-            private final String[] cols = {"Date", "Description"};
-
-            @Override
-            public int getRowCount() {
-                return dataStore.getHolidays().size();
-            }
-
-            @Override
-            public int getColumnCount() {
-                return 2;
-            }
-
-            @Override
-            public String getColumnName(int c) {
-                return cols[c];
-            }
-
-            @Override
-            public Object getValueAt(int r, int c) {
-                Holiday h = dataStore.getHolidays().get(r);
-                return c == 0 ? h.getDate().toString() : h.getDescription();
-            }
-        };
-
-        JTable table = new JTable(model);
-        UiTheme.styleTable(table, 24);
-
-        JPanel addBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 6));
-        JTextField dateIn = new JTextField(LocalDate.of(2026, 2, 14).toString(), 10);
-        JTextField descIn = new JTextField("Festival Holiday", 16);
-        JButton addBtn = UiTheme.primaryButton("Add Holiday");
-        JButton removeBtn = UiTheme.dangerButton("Remove Selected");
-
-        addBtn.addActionListener(e -> {
-            try {
-                LocalDate dt = LocalDate.parse(dateIn.getText().trim());
-                String desc = descIn.getText().trim();
-                dataStore.getHolidays().removeIf(h -> dt.equals(h.getDate()));
-                dataStore.getHolidays().add(new Holiday(dt, desc.isBlank() ? "Holiday" : desc));
-                model.fireTableDataChanged();
-                onDataChanged.run();
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(dlg, "Enter date as YYYY-MM-DD.", "Invalid Date", JOptionPane.WARNING_MESSAGE);
-            }
-        });
-        removeBtn.addActionListener(e -> {
-            int r = table.getSelectedRow();
-            if (r >= 0 && r < dataStore.getHolidays().size()) {
-                dataStore.getHolidays().remove(r);
-                model.fireTableDataChanged();
-                onDataChanged.run();
-            }
-        });
-
-        addBar.add(new JLabel("Date:"));
-        addBar.add(dateIn);
-        addBar.add(new JLabel("Reason:"));
-        addBar.add(descIn);
-        addBar.add(addBtn);
-        addBar.add(removeBtn);
-
-        dlg.add(new JScrollPane(table), BorderLayout.CENTER);
-        dlg.add(addBar, BorderLayout.SOUTH);
-        dlg.setSize(620, 320);
-        dlg.setLocationRelativeTo(this);
-        dlg.setVisible(true);
-    }
-
-    private void exportTxt() {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setSelectedFile(new File("all_timetables.txt"));
-        chooser.setFileFilter(new FileNameExtensionFilter("Text Files (*.txt)", "txt"));
-        if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
-            try {
-                ExportService.exportAllSectionsToText(dataStore, WeekParity.WEEK_A, null, chooser.getSelectedFile());
-                statusLabel.setText("Exported printable text: " + chooser.getSelectedFile().getName());
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Export failed: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        }
-    }
-
-    private void exportPdf() {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setSelectedFile(new File("smart_timetable.pdf"));
-        chooser.setFileFilter(new FileNameExtensionFilter("PDF Files (*.pdf)", "pdf"));
-        if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
-            try {
-                ExportService.exportAllSectionsToPdf(dataStore, WeekParity.WEEK_A, null, chooser.getSelectedFile());
-                statusLabel.setText("Exported PDF: " + chooser.getSelectedFile().getName());
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "PDF export failed: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        }
-    }
-
-    private void refreshFreeSlotLookup() {
-        int d = freeDayCombo.getSelectedIndex();
-        int p = freePeriodCombo.getSelectedIndex();
-        if (d < 0 || p < 0) {
-            return;
-        }
-        List<Teacher> freeTeachers = WeekResolver.findFreeTeachers(dataStore, WeekParity.WEEK_A, null, d, p);
-        List<Section> freeSections = WeekResolver.findFreeSections(dataStore, WeekParity.WEEK_A, null, d, p);
-        freeTeacherModel.setData(freeTeachers, WeekParity.WEEK_A, d);
-
-        if (freeSections.isEmpty()) {
-            freeSectionsArea.setText("No sections have a free period at this slot.");
-        } else {
-            StringBuilder sb = new StringBuilder();
-            for (Section s : freeSections) {
-                sb.append(s.getStandardLabel()).append(" (").append(s.getId()).append(")   ");
-            }
-            freeSectionsArea.setText(sb.toString());
-        }
-    }
-
-    private class FreeMatrixModel extends AbstractTableModel {
-        @Override
-        public int getRowCount() {
-            return dataStore.getConfig().getWorkingDays();
-        }
-
-        @Override
-        public int getColumnCount() {
-            return dataStore.getConfig().getPeriodsPerDay() + 1;
-        }
-
-        @Override
-        public String getColumnName(int col) {
-            return col == 0 ? "Day" : dataStore.getConfig().getPeriodHeader(col - 1);
-        }
-
-        @Override
-        public Object getValueAt(int row, int col) {
-            if (col == 0) {
-                return Day.activeDays(dataStore.getConfig().getWorkingDays())[row].getShortName();
-            }
-            int p = col - 1;
-            if (dataStore.getConfig().isBreakOrLunch(p)) {
-                return dataStore.getConfig().getSlotShortName(p);
-            }
-            List<Teacher> free = WeekResolver.findFreeTeachers(dataStore, WeekParity.WEEK_A, null, row, p);
-            return free.size() + " free";
-        }
-    }
-
-    private class FreeTeacherListModel extends AbstractTableModel {
-        private final String[] cols = {"ID", "Teacher Name", "Department", "Can Teach", "Day Load / Max"};
-        private List<Teacher> teachers = new ArrayList<>();
-        private WeekParity parity = WeekParity.WEEK_A;
-        private int dayIdx = 0;
-
-        void setData(List<Teacher> list, WeekParity parity, int dayIdx) {
-            this.teachers = list != null ? list : new ArrayList<>();
-            this.parity = parity;
-            this.dayIdx = dayIdx;
-            fireTableDataChanged();
-        }
-
-        @Override
-        public int getRowCount() {
-            return teachers.size();
-        }
-
-        @Override
-        public int getColumnCount() {
-            return cols.length;
-        }
-
-        @Override
-        public String getColumnName(int col) {
-            return cols[col];
-        }
-
-        @Override
-        public Object getValueAt(int row, int col) {
-            Teacher t = teachers.get(row);
-            int dayLoad = ClashValidator.countTeacherPeriodsOnDay(dataStore, parity, t.getId(), dayIdx);
-            return switch (col) {
-                case 0 -> t.getId();
-                case 1 -> t.getName();
-                case 2 -> t.getDepartment().getDisplayName();
-                case 3 -> String.join(", ", t.getTeachableSubjectsArray());
-                case 4 -> dayLoad + " / " + t.getMaxPeriodsPerDay();
-                default -> "";
-            };
-        }
     }
 }

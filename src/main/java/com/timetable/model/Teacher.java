@@ -5,36 +5,34 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * OOP CONCEPT: Class with getters/setters, 2D array (unavailableSlots),
+ * OOP CONCEPT: Class with getters/setters, 2D availability array (availableSlots),
  * and dual collection storage (ArrayList + String[]).
- * Represents a faculty member who can teach across multiple sections and levels.
+ * true in availableSlots[day][period] means the teacher IS available at that slot.
  */
 public class Teacher {
     public static final int MAX_DAYS = 6;
-    public static final int MAX_PERIODS = 10;
+    public static final int MAX_PERIODS = 12;
 
     private String id;
     private String name;
-    private Department department;
     private int maxPeriodsPerDay;
 
     // OOP CONCEPT: Collection stored both as ArrayList and as an array
     private ArrayList<String> teachableSubjects;
     private String[] teachableSubjectsArray;
 
-    // OOP CONCEPT: 2D array representing teacher unavailability [dayIndex][periodIndex]
-    // true = teacher is unavailable at that (day, period) slot
-    private boolean[][] unavailableSlots;
+    // OOP CONCEPT: 2D array representing teacher availability [dayIndex][periodIndex]
+    // true = Available, false = Not available
+    private boolean[][] availableSlots;
 
-    public Teacher(String id, String name, Department department, int maxPeriodsPerDay,
-                   List<String> teachableSubjects) {
+    public Teacher(String id, String name, int maxPeriodsPerDay, List<String> teachableSubjects) {
         this.id = id != null ? id.trim().toUpperCase() : "";
         this.name = name != null ? name.trim() : "";
-        this.department = department != null ? department : Department.COMPUTER_SCIENCE;
         this.maxPeriodsPerDay = Math.max(1, maxPeriodsPerDay);
         this.teachableSubjects = new ArrayList<>();
         setTeachableSubjects(teachableSubjects);
-        this.unavailableSlots = new boolean[MAX_DAYS][MAX_PERIODS];
+        this.availableSlots = new boolean[MAX_DAYS][MAX_PERIODS];
+        markAllAvailable();
     }
 
     public String getId() {
@@ -51,14 +49,6 @@ public class Teacher {
 
     public void setName(String name) {
         this.name = name != null ? name.trim() : "";
-    }
-
-    public Department getDepartment() {
-        return department;
-    }
-
-    public void setDepartment(Department department) {
-        this.department = department != null ? department : Department.COMPUTER_SCIENCE;
     }
 
     public int getMaxPeriodsPerDay() {
@@ -99,48 +89,102 @@ public class Teacher {
         return teachableSubjects.contains(subjectCode.trim().toUpperCase());
     }
 
-    public boolean[][] getUnavailableSlots() {
+    public boolean[][] getAvailableSlots() {
         boolean[][] copy = new boolean[MAX_DAYS][MAX_PERIODS];
         for (int d = 0; d < MAX_DAYS; d++) {
-            System.arraycopy(unavailableSlots[d], 0, copy[d], 0, MAX_PERIODS);
+            System.arraycopy(availableSlots[d], 0, copy[d], 0, MAX_PERIODS);
         }
         return copy;
     }
 
-    public void setUnavailableSlots(boolean[][] slots) {
-        this.unavailableSlots = new boolean[MAX_DAYS][MAX_PERIODS];
+    public void setAvailableSlots(boolean[][] slots) {
+        this.availableSlots = new boolean[MAX_DAYS][MAX_PERIODS];
+        markAllAvailable();
         if (slots == null) {
             return;
         }
         for (int d = 0; d < Math.min(MAX_DAYS, slots.length); d++) {
             if (slots[d] != null) {
-                System.arraycopy(slots[d], 0, this.unavailableSlots[d], 0,
+                System.arraycopy(slots[d], 0, this.availableSlots[d], 0,
                         Math.min(MAX_PERIODS, slots[d].length));
             }
         }
     }
 
-    public boolean isUnavailable(int dayIndex, int periodIndex) {
+    public boolean isAvailable(int dayIndex, int periodIndex) {
         if (dayIndex < 0 || dayIndex >= MAX_DAYS || periodIndex < 0 || periodIndex >= MAX_PERIODS) {
-            return true;
+            return false;
         }
-        return unavailableSlots[dayIndex][periodIndex];
+        return availableSlots[dayIndex][periodIndex];
     }
 
-    public void setUnavailable(int dayIndex, int periodIndex, boolean unavailable) {
+    public void setAvailable(int dayIndex, int periodIndex, boolean available) {
         if (dayIndex >= 0 && dayIndex < MAX_DAYS && periodIndex >= 0 && periodIndex < MAX_PERIODS) {
-            unavailableSlots[dayIndex][periodIndex] = unavailable;
+            availableSlots[dayIndex][periodIndex] = available;
+        }
+    }
+
+    public void markDayUnavailable(int dayIndex, int periods) {
+        if (dayIndex < 0 || dayIndex >= MAX_DAYS) {
+            return;
+        }
+        for (int p = 0; p < Math.min(MAX_PERIODS, periods); p++) {
+            availableSlots[dayIndex][p] = false;
+        }
+    }
+
+    public void markPeriodUnavailableAllDays(int periodIndex, int days) {
+        if (periodIndex < 0 || periodIndex >= MAX_PERIODS) {
+            return;
+        }
+        for (int d = 0; d < Math.min(MAX_DAYS, days); d++) {
+            availableSlots[d][periodIndex] = false;
+        }
+    }
+
+    public final void markAllAvailable() {
+        for (int d = 0; d < MAX_DAYS; d++) {
+            Arrays.fill(availableSlots[d], true);
         }
     }
 
     /**
-     * Returns a 2D String[][] view of teacher availability for display or export.
+     * Counts total available non-break teaching slots across the configured week.
      */
-    public String[][] toAvailabilityGrid(int days, int periods) {
+    public int countAvailableTeachingSlots(TimetableConfig config) {
+        int count = 0;
+        for (int d = 0; d < config.getWorkingDays(); d++) {
+            for (int p = 0; p < config.getPeriodsPerDay(); p++) {
+                if (!config.isBreakOrLunch(p) && isAvailable(d, p)) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Effective weekly capacity considering both availability grid and maxPeriodsPerDay.
+     */
+    public int countEffectiveWeeklyCapacity(TimetableConfig config) {
+        int cap = 0;
+        for (int d = 0; d < config.getWorkingDays(); d++) {
+            int dayAvail = 0;
+            for (int p = 0; p < config.getPeriodsPerDay(); p++) {
+                if (!config.isBreakOrLunch(p) && isAvailable(d, p)) {
+                    dayAvail++;
+                }
+            }
+            cap += Math.min(maxPeriodsPerDay, dayAvail);
+        }
+        return cap;
+    }
+
+    public String[][] toAvailabilityStringGrid(int days, int periods) {
         String[][] grid = new String[days][periods];
         for (int d = 0; d < days; d++) {
             for (int p = 0; p < periods; p++) {
-                grid[d][p] = isUnavailable(d, p) ? "UNAVAILABLE" : "AVAILABLE";
+                grid[d][p] = isAvailable(d, p) ? "AVAILABLE" : "NOT_AVAILABLE";
             }
         }
         return grid;
@@ -148,6 +192,6 @@ public class Teacher {
 
     @Override
     public String toString() {
-        return id + " - " + name + " (" + department.getDisplayName() + ")";
+        return name + " (" + id + ")";
     }
 }

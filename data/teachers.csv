@@ -1,11 +1,11 @@
-id,name,department,maxPeriodsPerDay,teachableSubjects,unavailableSlots
-T01,Dr. Ananya Sharma,MATHEMATICS,5,MAT101,5:7
-T02,Dr. Kavita Rao,MATHEMATICS,5,MAT101;COM203;ELC302,0:7
-T03,Dr. Rajesh Kulkarni,PHYSICS,5,SCI102;SCL105;ELC302,4:7
-T04,Mrs. Priya Menon,CHEMISTRY,5,SCI102;SCL105,1:0
-T05,Ms. Meera Iyer,ENGLISH,5,ENG103;ELC303,2:6
-T06,Mr. Rohan Deshmukh,HUMANITIES,5,ENG103;SOC104,3:7
-T07,Prof. Vikram Nair,COMPUTER_SCIENCE,5,CSC201;CSL204;ELC302,0:0
-T08,Prof. Siddharth Bose,COMPUTER_SCIENCE,5,CSC201;CSL204,5:0
-T09,Dr. Neha Kapoor,COMPUTER_SCIENCE,5,AIM301;DBMS202,1:7
-T10,Mr. Arjun Verma,COMMERCE,5,COM203;DBMS202;ELC303,4:0
+id,name,maxPeriodsPerDay,teachableSubjects,unavailableSlots
+T01,Dr. Ananya Sharma,5,MAT101,5:6;5:7
+T02,Dr. Kavita Rao,5,MAT101;COM203;ELC302,4:0;4:1
+T03,Dr. Rajesh Kulkarni,5,SCI102;SCL105;ELC302,2:6;2:7
+T04,Mrs. Priya Menon,5,SCI102;SCL105,1:0;3:7
+T05,Ms. Meera Iyer,5,ENG103;ELC303,0:0;5:6;5:7
+T06,Mr. Rohan Deshmukh,5,ENG103;SOC104,2:0;2:1
+T07,Prof. Vikram Nair,5,CSC201;CSL204;ELC302,0:0;4:7
+T08,Prof. Siddharth Bose,5,CSC201;CSL204,5:0;5:1
+T09,Dr. Neha Kapoor,5,AIM301;DBMS202,1:6;1:7
+T10,Mr. Arjun Verma,5,COM203;DBMS202;ELC303,3:0;3:1

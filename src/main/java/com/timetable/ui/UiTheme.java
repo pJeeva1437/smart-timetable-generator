@@ -31,11 +31,10 @@ public final class UiTheme {
     public static final Color CELL_KEY_CORE = new Color(219, 234, 254);
     public static final Color CELL_CORE = new Color(241, 245, 249);
     public static final Color CELL_LAB = new Color(209, 250, 229);
-    public static final Color CELL_ELECTIVE = new Color(237, 233, 254);
     public static final Color CELL_BREAK = new Color(254, 243, 199);
-    public static final Color CELL_HOLIDAY = new Color(254, 226, 226);
-    public static final Color CELL_SUB = new Color(253, 230, 138);
     public static final Color CELL_FREE = new Color(250, 251, 253);
+    public static final Color CELL_FREE_TEACHER = new Color(220, 252, 231);
+    public static final Color CELL_UNAVAIL = new Color(254, 226, 226);
 
     public static final Font FONT_TITLE = new Font("Segoe UI", Font.BOLD, 18);
     public static final Font FONT_SECTION = new Font("Segoe UI", Font.BOLD, 14);

@@ -1,50 +1,55 @@
 package com.timetable.model;
 
 /**
- * OOP CONCEPT: Abstract Class + Inheritance + Interfaces (Adjustable, Schedulable)
- * Base class for all subjects in the curriculum.
- * Subclasses (CoreSubject, LabSubject, ElectiveSubject) override getPeriodsPerWeek(),
- * getBlockSize(), and getPriority() to provide polymorphic scheduling behavior.
+ * OOP CONCEPT: Abstract Class + Inheritance + Interface (Adjustable, Schedulable)
+ * Base class for all subjects. NormalSubject, KeySubject, and LabSubject override
+ * getPeriodsPerWeek(), getBlockSize(), and getPriority() polymorphically.
  */
 public abstract class Subject implements Adjustable, Schedulable {
     private String code;
     private String name;
     private SubjectType type;
-    private Department department;
     private int baseWeeklyPeriods;
-    private boolean keySubject;
-    private WeekParity weekParity;
 
-    protected Subject(String code, String name, SubjectType type, Department department,
-                      int baseWeeklyPeriods, boolean keySubject, WeekParity weekParity) {
+    protected Subject(String code, String name, SubjectType type, int baseWeeklyPeriods) {
         this.code = code != null ? code.trim().toUpperCase() : "";
         this.name = name != null ? name.trim() : "";
-        this.type = type != null ? type : SubjectType.CORE;
-        this.department = department != null ? department : Department.COMPUTER_SCIENCE;
+        this.type = type != null ? type : SubjectType.NORMAL;
         this.baseWeeklyPeriods = Math.max(1, baseWeeklyPeriods);
-        this.keySubject = keySubject;
-        this.weekParity = weekParity != null ? weekParity : WeekParity.EVERY_WEEK;
     }
 
     /**
-     * Polymorphic factory using SubjectType enum to instantiate the appropriate subclass.
+     * Polymorphic factory using SubjectType enum and base weekly periods.
      */
-    public static Subject create(String code, String name, SubjectType type, Department department,
-                                 int baseWeeklyPeriods, boolean keySubject, WeekParity weekParity) {
-        SubjectType resolved = type != null ? type : SubjectType.CORE;
+    public static Subject create(String code, String name, SubjectType type, int baseWeeklyPeriods) {
+        SubjectType resolved = type != null ? type : SubjectType.NORMAL;
         return switch (resolved) {
-            case CORE -> new CoreSubject(code, name, department, baseWeeklyPeriods, keySubject, weekParity);
-            case LAB -> new LabSubject(code, name, department, baseWeeklyPeriods, keySubject, weekParity);
-            case ELECTIVE -> new ElectiveSubject(code, name, department, baseWeeklyPeriods, keySubject, weekParity);
+            case NORMAL -> new NormalSubject(code, name, baseWeeklyPeriods);
+            case KEY -> new KeySubject(code, name, baseWeeklyPeriods);
+            case LAB -> new LabSubject(code, name, baseWeeklyPeriods);
         };
     }
 
-    // Polymorphic abstract methods overridden by CoreSubject, LabSubject, ElectiveSubject
+    /**
+     * Convenience factory when the caller specifies the desired effective periods/week (e.g., 6 for KEY).
+     */
+    public static Subject createWithEffectivePeriods(String code, String name, SubjectType type, int effectivePeriods) {
+        SubjectType resolved = type != null ? type : SubjectType.NORMAL;
+        int base = (resolved == SubjectType.KEY)
+                ? Math.max(1, effectivePeriods - KeySubject.KEY_EXTRA_PERIODS)
+                : Math.max(1, effectivePeriods);
+        return create(code, name, resolved, base);
+    }
+
     public abstract int getPeriodsPerWeek();
 
     public abstract int getBlockSize();
 
     public abstract int getPriority();
+
+    public boolean isKeySubject() {
+        return type == SubjectType.KEY;
+    }
 
     // OOP CONCEPT: Interface Adjustable implementation
     @Override
@@ -82,7 +87,6 @@ public abstract class Subject implements Adjustable, Schedulable {
         return getPeriodsPerWeek() > 0 && !code.isBlank();
     }
 
-    // Getters and setters
     public String getCode() {
         return code;
     }
@@ -104,15 +108,7 @@ public abstract class Subject implements Adjustable, Schedulable {
     }
 
     public void setType(SubjectType type) {
-        this.type = type != null ? type : SubjectType.CORE;
-    }
-
-    public Department getDepartment() {
-        return department;
-    }
-
-    public void setDepartment(Department department) {
-        this.department = department != null ? department : Department.COMPUTER_SCIENCE;
+        this.type = type != null ? type : SubjectType.NORMAL;
     }
 
     public int getBaseWeeklyPeriods() {
@@ -123,24 +119,8 @@ public abstract class Subject implements Adjustable, Schedulable {
         this.baseWeeklyPeriods = Math.max(1, baseWeeklyPeriods);
     }
 
-    public boolean isKeySubject() {
-        return keySubject;
-    }
-
-    public void setKeySubject(boolean keySubject) {
-        this.keySubject = keySubject;
-    }
-
-    public WeekParity getWeekParity() {
-        return weekParity;
-    }
-
-    public void setWeekParity(WeekParity weekParity) {
-        this.weekParity = weekParity != null ? weekParity : WeekParity.EVERY_WEEK;
-    }
-
     @Override
     public String toString() {
-        return code + " (" + name + ")";
+        return name + " (" + code + ")";
     }
 }

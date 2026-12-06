@@ -1,75 +1,57 @@
 package com.timetable.model;
 
 /**
- * OOP CONCEPT: Class implementing Schedulable interface with getters/setters.
- * Represents a single cell in a 2D TimetableSlot[][] grid (day x period).
+ * OOP CONCEPT: Class (Slot) implementing Schedulable with getters/setters.
+ * Represents one cell in a 2D Slot[][] timetable grid (days x periods).
  */
-public class TimetableSlot implements Schedulable {
+public class Slot implements Schedulable {
     public enum SlotKind {
         REGULAR,
         FREE,
         BREAK,
-        LUNCH,
-        HOLIDAY
+        LUNCH
     }
 
     private Day day;
     private int periodIndex;
-    private String sectionId;
+    private String classId;
     private String subjectCode;
     private String subjectName;
     private SubjectType subjectType;
     private String teacherId;
     private String teacherName;
     private SlotKind slotKind;
-    private boolean keySubject;
-    private int labPart; // 0 = regular, 1 = Lab Pt 1, 2 = Lab Pt 2
-    private WeekParity weekParity;
-    private boolean substituted;
-    private String originalTeacherId;
-    private String originalTeacherName;
-    private String holidayReason;
+    private int labPart; // 0 = regular, 1 = Lab 1/2, 2 = Lab 2/2
 
-    public TimetableSlot(Day day, int periodIndex, String sectionId, SlotKind slotKind) {
+    public Slot(Day day, int periodIndex, String classId, SlotKind slotKind) {
         this.day = day;
         this.periodIndex = periodIndex;
-        this.sectionId = sectionId != null ? sectionId : "";
+        this.classId = classId != null ? classId : "";
         this.slotKind = slotKind != null ? slotKind : SlotKind.FREE;
-        this.weekParity = WeekParity.EVERY_WEEK;
         this.subjectCode = "";
         this.subjectName = "";
         this.teacherId = "";
         this.teacherName = "";
-        this.originalTeacherId = "";
-        this.originalTeacherName = "";
-        this.holidayReason = "";
     }
 
-    public static TimetableSlot freeSlot(Day day, int periodIndex, String sectionId) {
-        return new TimetableSlot(day, periodIndex, sectionId, SlotKind.FREE);
+    public static Slot freeSlot(Day day, int periodIndex, String classId) {
+        return new Slot(day, periodIndex, classId, SlotKind.FREE);
     }
 
-    public static TimetableSlot breakSlot(Day day, int periodIndex, String sectionId, boolean isLunch) {
-        TimetableSlot slot = new TimetableSlot(day, periodIndex, sectionId,
-                isLunch ? SlotKind.LUNCH : SlotKind.BREAK);
+    public static Slot breakSlot(Day day, int periodIndex, String classId, boolean isLunch) {
+        Slot slot = new Slot(day, periodIndex, classId, isLunch ? SlotKind.LUNCH : SlotKind.BREAK);
         slot.setSubjectName(isLunch ? "LUNCH" : "BREAK");
         return slot;
     }
 
-    public TimetableSlot copy() {
-        TimetableSlot clone = new TimetableSlot(day, periodIndex, sectionId, slotKind);
+    public Slot copy() {
+        Slot clone = new Slot(day, periodIndex, classId, slotKind);
         clone.subjectCode = subjectCode;
         clone.subjectName = subjectName;
         clone.subjectType = subjectType;
         clone.teacherId = teacherId;
         clone.teacherName = teacherName;
-        clone.keySubject = keySubject;
         clone.labPart = labPart;
-        clone.weekParity = weekParity;
-        clone.substituted = substituted;
-        clone.originalTeacherId = originalTeacherId;
-        clone.originalTeacherName = originalTeacherName;
-        clone.holidayReason = holidayReason;
         return clone;
     }
 
@@ -81,9 +63,13 @@ public class TimetableSlot implements Schedulable {
         return slotKind == SlotKind.BREAK || slotKind == SlotKind.LUNCH;
     }
 
+    public boolean isKeySubject() {
+        return subjectType == SubjectType.KEY;
+    }
+
     @Override
     public String getScheduleId() {
-        return sectionId + ":" + (day != null ? day.name() : "") + ":" + periodIndex;
+        return classId + ":" + (day != null ? day.name() : "") + ":" + periodIndex;
     }
 
     @Override
@@ -94,19 +80,13 @@ public class TimetableSlot implements Schedulable {
         if (slotKind == SlotKind.LUNCH) {
             return "LUNCH";
         }
-        if (slotKind == SlotKind.HOLIDAY) {
-            return holidayReason != null && !holidayReason.isBlank()
-                    ? "HOLIDAY (" + holidayReason + ")"
-                    : "HOLIDAY";
-        }
         if (slotKind == SlotKind.FREE || subjectCode == null || subjectCode.isBlank()) {
             return "FREE";
         }
         String labSuffix = labPart > 0 ? " [Lab " + labPart + "/2]" : "";
-        String subPrefix = substituted ? "[SUB] " : "";
         String subjLabel = (subjectName != null && !subjectName.isBlank()) ? subjectName : subjectCode;
         String teacherLabel = (teacherName != null && !teacherName.isBlank()) ? teacherName : teacherId;
-        return subPrefix + subjLabel + labSuffix + " (" + teacherLabel + ")";
+        return subjLabel + labSuffix + " (" + teacherLabel + ")";
     }
 
     @Override
@@ -119,7 +99,6 @@ public class TimetableSlot implements Schedulable {
         return slotKind == SlotKind.FREE;
     }
 
-    // Getters and setters
     public Day getDay() {
         return day;
     }
@@ -136,12 +115,12 @@ public class TimetableSlot implements Schedulable {
         this.periodIndex = periodIndex;
     }
 
-    public String getSectionId() {
-        return sectionId;
+    public String getClassId() {
+        return classId;
     }
 
-    public void setSectionId(String sectionId) {
-        this.sectionId = sectionId;
+    public void setClassId(String classId) {
+        this.classId = classId != null ? classId : "";
     }
 
     public String getSubjectCode() {
@@ -192,60 +171,12 @@ public class TimetableSlot implements Schedulable {
         this.slotKind = slotKind != null ? slotKind : SlotKind.FREE;
     }
 
-    public boolean isKeySubject() {
-        return keySubject;
-    }
-
-    public void setKeySubject(boolean keySubject) {
-        this.keySubject = keySubject;
-    }
-
     public int getLabPart() {
         return labPart;
     }
 
     public void setLabPart(int labPart) {
         this.labPart = labPart;
-    }
-
-    public WeekParity getWeekParity() {
-        return weekParity;
-    }
-
-    public void setWeekParity(WeekParity weekParity) {
-        this.weekParity = weekParity != null ? weekParity : WeekParity.EVERY_WEEK;
-    }
-
-    public boolean isSubstituted() {
-        return substituted;
-    }
-
-    public void setSubstituted(boolean substituted) {
-        this.substituted = substituted;
-    }
-
-    public String getOriginalTeacherId() {
-        return originalTeacherId;
-    }
-
-    public void setOriginalTeacherId(String originalTeacherId) {
-        this.originalTeacherId = originalTeacherId != null ? originalTeacherId : "";
-    }
-
-    public String getOriginalTeacherName() {
-        return originalTeacherName;
-    }
-
-    public void setOriginalTeacherName(String originalTeacherName) {
-        this.originalTeacherName = originalTeacherName != null ? originalTeacherName : "";
-    }
-
-    public String getHolidayReason() {
-        return holidayReason;
-    }
-
-    public void setHolidayReason(String holidayReason) {
-        this.holidayReason = holidayReason != null ? holidayReason : "";
     }
 
     @Override

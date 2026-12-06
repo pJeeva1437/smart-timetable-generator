@@ -21,8 +21,14 @@ import java.io.IOException;
 import java.util.Objects;
 
 /**
- * Main Swing Desktop Frame for Smart Timetable Generator.
- * Tabs: Teachers, Subjects, Classes & Sections, Generate Timetable, Section-wise, Teacher-wise, Reports.
+ * Main Swing Desktop Frame for Availability-Based Automatic Timetable Generator.
+ * 6 numbered workflow tabs:
+ *   1. Teachers & Availability
+ *   2. Classes
+ *   3. Check Availability
+ *   4. Generate
+ *   5. View & Adjust
+ *   6. Export
  */
 public class MainFrame extends JFrame {
     private final DataStore dataStore;
@@ -30,12 +36,11 @@ public class MainFrame extends JFrame {
     private final TimetableEditor editor = new TimetableEditor();
 
     private final TeachersPanel teachersPanel;
-    private final SubjectsPanel subjectsPanel;
-    private final SectionsPanel sectionsPanel;
+    private final ClassesPanel classesPanel;
+    private final AvailabilityCheckPanel availabilityCheckPanel;
     private final GeneratePanel generatePanel;
-    private final SectionViewPanel sectionViewPanel;
-    private final TeacherViewPanel teacherViewPanel;
-    private final ReportsPanel reportsPanel;
+    private final ViewAdjustPanel viewAdjustPanel;
+    private final ExportPanel exportPanel;
     private final JLabel saveStatusLabel = new JLabel("Data synced");
 
     public MainFrame(DataStore dataStore, PersistenceManager persistence) {
@@ -48,7 +53,6 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
-        // Top Header Bar
         JPanel header = new JPanel(new BorderLayout(10, 4));
         header.setBackground(UiTheme.BG_HEADER);
         header.setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16));
@@ -58,7 +62,7 @@ public class MainFrame extends JFrame {
         JLabel title = new JLabel("Smart Timetable Generator");
         title.setFont(UiTheme.FONT_TITLE);
         title.setForeground(Color.WHITE);
-        JLabel subtitle = new JLabel("Conflict-Free Multi-Level Scheduler (High School, UG, PG) | Real-Time Schedule & Standard Tracking");
+        JLabel subtitle = new JLabel("Availability-Based Automatic Scheduler | 6-Step Workflow (Mon-Sat, Real-Time Schedule)");
         subtitle.setFont(UiTheme.FONT_SMALL);
         subtitle.setForeground(new Color(200, 214, 235));
         titleBox.add(title, BorderLayout.NORTH);
@@ -70,47 +74,52 @@ public class MainFrame extends JFrame {
         saveStatusLabel.setForeground(new Color(187, 247, 208));
 
         JButton sampleBtn = UiTheme.secondaryButton("Load Sample Data");
+        JButton infeasibleBtn = UiTheme.secondaryButton("Load Infeasible Demo");
         JButton saveBtn = UiTheme.primaryButton("Save All (CSV/JSON)");
-        sampleBtn.addActionListener(e -> reloadSampleData());
+        sampleBtn.addActionListener(e -> loadSampleDataset(false));
+        infeasibleBtn.addActionListener(e -> loadSampleDataset(true));
         saveBtn.addActionListener(e -> saveAllData(true));
 
         rightActions.add(saveStatusLabel);
         rightActions.add(sampleBtn);
+        rightActions.add(infeasibleBtn);
         rightActions.add(saveBtn);
 
         header.add(titleBox, BorderLayout.WEST);
         header.add(rightActions, BorderLayout.EAST);
 
         Runnable onDataChanged = this::handleAnyDataChanged;
-
-        teachersPanel = new TeachersPanel(dataStore, onDataChanged);
-        subjectsPanel = new SubjectsPanel(dataStore, onDataChanged);
-        sectionsPanel = new SectionsPanel(dataStore, onDataChanged);
-        generatePanel = new GeneratePanel(dataStore, editor, onDataChanged);
-        sectionViewPanel = new SectionViewPanel(dataStore, editor, onDataChanged);
-        teacherViewPanel = new TeacherViewPanel(dataStore);
-        reportsPanel = new ReportsPanel(dataStore);
-
         JTabbedPane tabs = new JTabbedPane();
         tabs.setFont(UiTheme.FONT_BOLD);
-        tabs.addTab("Teachers", teachersPanel);
-        tabs.addTab("Subjects", subjectsPanel);
-        tabs.addTab("Classes & Sections", sectionsPanel);
-        tabs.addTab("Generate Timetable", generatePanel);
-        tabs.addTab("Section-wise", sectionViewPanel);
-        tabs.addTab("Teacher-wise", teacherViewPanel);
-        tabs.addTab("Reports", reportsPanel);
 
-        // Open on Generate Timetable tab so generation and status are immediately accessible
-        tabs.setSelectedIndex(3);
+        teachersPanel = new TeachersPanel(dataStore, onDataChanged);
+        classesPanel = new ClassesPanel(dataStore, onDataChanged);
+        availabilityCheckPanel = new AvailabilityCheckPanel(dataStore, () -> tabs.setSelectedIndex(3));
+        generatePanel = new GeneratePanel(dataStore, editor, () -> {
+            handleAnyDataChanged();
+            tabs.setSelectedIndex(4); // Jump to View & Adjust after generating? No, stay or let user view! Actually staying on Step 4 lets them read diagnostics, so just refresh all panels.
+        });
+        // Fix: keep user on Generate tab so status & diagnostics remain visible after click!
+        viewAdjustPanel = new ViewAdjustPanel(dataStore, editor, onDataChanged);
+        exportPanel = new ExportPanel(dataStore);
+
+        tabs.addTab("1. Teachers & Availability", teachersPanel);
+        tabs.addTab("2. Classes", classesPanel);
+        tabs.addTab("3. Check Availability", availabilityCheckPanel);
+        tabs.addTab("4. Generate", generatePanel);
+        tabs.addTab("5. View & Adjust", viewAdjustPanel);
+        tabs.addTab("6. Export", exportPanel);
 
         tabs.addChangeListener(e -> {
-            if (tabs.getSelectedComponent() == sectionViewPanel) {
-                sectionViewPanel.refreshGridOnly();
-            } else if (tabs.getSelectedComponent() == teacherViewPanel) {
-                teacherViewPanel.refreshGridAndSummary();
-            } else if (tabs.getSelectedComponent() == reportsPanel) {
-                reportsPanel.refresh();
+            int idx = tabs.getSelectedIndex();
+            if (idx == 2) {
+                availabilityCheckPanel.refresh();
+            } else if (idx == 3) {
+                generatePanel.refresh();
+            } else if (idx == 4) {
+                viewAdjustPanel.refreshGridsOnly();
+            } else if (idx == 5) {
+                exportPanel.refresh();
             }
         });
 
@@ -129,25 +138,30 @@ public class MainFrame extends JFrame {
 
     private void handleAnyDataChanged() {
         teachersPanel.refresh();
-        subjectsPanel.refresh();
-        sectionsPanel.refresh();
+        classesPanel.refresh();
+        availabilityCheckPanel.refresh();
         generatePanel.refresh();
-        sectionViewPanel.refresh();
-        teacherViewPanel.refresh();
-        reportsPanel.refresh();
+        viewAdjustPanel.refresh();
+        exportPanel.refresh();
         saveAllData(false);
     }
 
-    private void reloadSampleData() {
-        int choice = JOptionPane.showConfirmDialog(this,
-                "Reset current data and load the built-in sample dataset\n"
-                        + "(10 teachers, 3 levels, 8 sections, 12 subjects)?",
-                "Load Sample Data", JOptionPane.YES_NO_OPTION);
+    private void loadSampleDataset(boolean infeasible) {
+        String msg = infeasible
+                ? "Load the deliberately INFEASIBLE demo dataset (T01/T06 have availability shortages)\n"
+                  + "to demonstrate Step 3 availability checks?"
+                : "Reset current data and load the feasible sample dataset\n"
+                  + "(10 teachers, 3 levels, 8 classes, 12 subjects)?";
+        int choice = JOptionPane.showConfirmDialog(this, msg, "Load Sample Dataset", JOptionPane.YES_NO_OPTION);
         if (choice == JOptionPane.YES_OPTION) {
-            SampleDataFactory.populateSampleData(dataStore);
+            if (infeasible) {
+                SampleDataFactory.populateInfeasibleSampleData(dataStore);
+            } else {
+                SampleDataFactory.populateSampleData(dataStore);
+            }
             editor.clearHistory();
             handleAnyDataChanged();
-            saveStatusLabel.setText("Sample data loaded & saved.");
+            saveStatusLabel.setText(infeasible ? "Infeasible demo loaded." : "Sample data loaded.");
         }
     }
 
@@ -157,7 +171,7 @@ public class MainFrame extends JFrame {
             saveStatusLabel.setText("Saved to data/");
             if (showPopup) {
                 JOptionPane.showMessageDialog(this,
-                        "Saved teachers, subjects, sections, holidays, substitutions, config, and timetables to data/.",
+                        "Saved teachers, subjects, classes, schedule config, and timetable to data/.",
                         "Saved", JOptionPane.INFORMATION_MESSAGE);
             }
         } catch (IOException ex) {

@@ -1,8 +1,7 @@
 package com.timetable.ui;
 
+import com.timetable.model.ClassSection;
 import com.timetable.model.DataStore;
-import com.timetable.model.Section;
-import com.timetable.model.WeekParity;
 import com.timetable.scheduler.ConstraintScheduler;
 import com.timetable.scheduler.GenerationResult;
 import com.timetable.util.ExportService;
@@ -15,8 +14,7 @@ import javax.swing.UIManager;
 import java.io.IOException;
 
 /**
- * Application entry point for Smart Timetable Generator.
- * Launches the modern Swing Desktop UI by default, or runs a console summary with '--cli'.
+ * Application entry point for Availability-Based Smart Timetable Generator.
  */
 public class Main {
     public static void main(String[] args) {
@@ -69,13 +67,13 @@ public class Main {
                 System.out.println(" - " + u);
             }
         }
-        for (Section sec : store.getSectionsArray()) {
-            System.out.println("\nSECTION: " + sec.getDisplayName());
-            System.out.println(ExportService.formatSectionTextTable(store, sec, WeekParity.WEEK_A, null));
+        for (ClassSection cls : store.getClassesArray()) {
+            System.out.println("\nCLASS: " + cls.getDisplayName());
+            System.out.println(ExportService.formatClassTextTable(store, cls));
         }
         ReportGenerator.UtilizationReport report = ReportGenerator.generateReport(store);
-        System.out.printf("Total Weekly Hours: %d | Avg/Teacher: %.1f | Section Utilization: %.1f%%%n",
-                report.totalWeeklyHours, report.averageTeacherWeeklyHours, report.sectionUtilizationPercent);
+        System.out.printf("Total Weekly Hours: %d | Avg/Teacher: %.1f | Class Utilization: %.1f%%%n",
+                report.totalWeeklyHours, report.averageTeacherWeeklyHours, report.classUtilizationPercent);
         try {
             persistence.saveAll(store);
             System.out.println("Saved generated schedules to data/");
