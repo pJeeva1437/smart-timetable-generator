@@ -95,6 +95,14 @@ public abstract class Subject implements Adjustable, Schedulable {
         this.code = code != null ? code.trim().toUpperCase() : "";
     }
 
+    public String getSubjectId() {
+        return code;
+    }
+
+    public void setSubjectId(String subjectId) {
+        setCode(subjectId);
+    }
+
     public String getName() {
         return name;
     }

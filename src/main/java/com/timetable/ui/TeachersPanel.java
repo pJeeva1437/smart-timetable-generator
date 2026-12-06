@@ -1,9 +1,12 @@
 package com.timetable.ui;
 
+import com.timetable.exceptions.SubjectValidationException;
 import com.timetable.model.DataStore;
 import com.timetable.model.Day;
 import com.timetable.model.Subject;
+import com.timetable.model.SubjectType;
 import com.timetable.model.Teacher;
+import com.timetable.model.TeacherSubject;
 import com.timetable.model.TimetableConfig;
 
 import javax.swing.BorderFactory;
@@ -55,6 +58,12 @@ public class TeachersPanel extends JPanel {
     private final JPanel subjectsCheckPanel = new JPanel(new GridLayout(0, 3, 6, 4));
     private final List<JCheckBox> subjectCheckBoxes = new ArrayList<>();
 
+    private final JTextField subjectNameField = new JTextField(14);
+    private final JTextField subjectIdField = new JTextField(8);
+    private final List<TeacherSubject> editingTeacherSubjects = new ArrayList<>();
+    private final TeacherSubjectTableModel teacherSubjectModel;
+    private final JTable teacherSubjectTable;
+
     // 2D Availability grid: true = Available, false = Not available
     private boolean[][] editingAvailable = new boolean[Teacher.MAX_DAYS][Teacher.MAX_PERIODS];
     private final AvailabilityTableModel availModel;
@@ -66,6 +75,8 @@ public class TeachersPanel extends JPanel {
         this.onDataChanged = onDataChanged;
         this.tableModel = new TeacherTableModel();
         this.teacherTable = new JTable(tableModel);
+        this.teacherSubjectModel = new TeacherSubjectTableModel();
+        this.teacherSubjectTable = new JTable(teacherSubjectModel);
         this.availModel = new AvailabilityTableModel();
         this.availTable = new JTable(availModel);
 
@@ -124,10 +135,43 @@ public class TeachersPanel extends JPanel {
 
         subjectsCheckPanel.setBackground(UiTheme.BG_CARD);
         JScrollPane subjScroll = new JScrollPane(subjectsCheckPanel);
-        subjScroll.setPreferredSize(new Dimension(440, 105));
+        subjScroll.setPreferredSize(new Dimension(440, 74));
         gc.gridy = row++;
         gc.weightx = 1.0;
         form.add(subjScroll, gc);
+
+        JPanel addSubjRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
+        addSubjRow.setBackground(UiTheme.BG_CARD);
+        JLabel sNameLbl = new JLabel("Subject Name:");
+        sNameLbl.setFont(UiTheme.FONT_BOLD);
+        JLabel sIdLbl = new JLabel("Subject ID:");
+        sIdLbl.setFont(UiTheme.FONT_BOLD);
+        JButton addSubjBtn = UiTheme.primaryButton("Add Subject");
+        addSubjBtn.addActionListener(e -> addSubjectToTeacher());
+        addSubjRow.add(sNameLbl);
+        addSubjRow.add(subjectNameField);
+        addSubjRow.add(sIdLbl);
+        addSubjRow.add(subjectIdField);
+        addSubjRow.add(addSubjBtn);
+        gc.gridy = row++;
+        form.add(addSubjRow, gc);
+
+        UiTheme.styleTable(teacherSubjectTable, 22);
+        teacherSubjectTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        JScrollPane teacherSubjTableScroll = new JScrollPane(teacherSubjectTable);
+        teacherSubjTableScroll.setPreferredSize(new Dimension(400, 78));
+        JButton removeSubjBtn = UiTheme.dangerButton("Remove");
+        removeSubjBtn.addActionListener(e -> removeSelectedTeacherSubject());
+        JPanel teacherSubjSide = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 4));
+        teacherSubjSide.setBackground(UiTheme.BG_CARD);
+        teacherSubjSide.add(removeSubjBtn);
+
+        JPanel teacherSubjPanel = new JPanel(new BorderLayout(6, 4));
+        teacherSubjPanel.setBackground(UiTheme.BG_CARD);
+        teacherSubjPanel.add(teacherSubjTableScroll, BorderLayout.CENTER);
+        teacherSubjPanel.add(teacherSubjSide, BorderLayout.EAST);
+        gc.gridy = row++;
+        form.add(teacherSubjPanel, gc);
 
         gc.gridy = row++;
         JPanel availHeader = new JPanel(new BorderLayout());
@@ -311,6 +355,7 @@ public class TeachersPanel extends JPanel {
     public final void refresh() {
         rebuildSubjectCheckboxes();
         tableModel.fireTableDataChanged();
+        teacherSubjectModel.fireTableDataChanged();
         availModel.fireTableStructureChanged();
         updateAvailCountLabel();
     }
@@ -323,11 +368,78 @@ public class TeachersPanel extends JPanel {
             cb.setActionCommand(s.getCode());
             cb.setBackground(UiTheme.BG_CARD);
             cb.setFont(UiTheme.FONT_SMALL);
+            cb.setSelected(containsEditingSubject(s.getCode()));
+            cb.addActionListener(e -> onSubjectCheckboxToggled(cb, s.getName()));
             subjectCheckBoxes.add(cb);
             subjectsCheckPanel.add(cb);
         }
         subjectsCheckPanel.revalidate();
         subjectsCheckPanel.repaint();
+    }
+
+    private boolean containsEditingSubject(String subjectId) {
+        for (TeacherSubject ts : editingTeacherSubjects) {
+            if (ts.getSubjectId().equalsIgnoreCase(subjectId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void onSubjectCheckboxToggled(JCheckBox cb, String subjectName) {
+        String code = cb.getActionCommand().trim().toUpperCase();
+        if (cb.isSelected()) {
+            if (!containsEditingSubject(code)) {
+                editingTeacherSubjects.add(new TeacherSubject(code, subjectName));
+                teacherSubjectModel.fireTableDataChanged();
+            }
+        } else {
+            String teacherId = idField.getText().trim().toUpperCase();
+            try {
+                dataStore.validateTeacherSubjectRemoval(teacherId, code);
+                editingTeacherSubjects.removeIf(ts -> ts.getSubjectId().equalsIgnoreCase(code));
+                teacherSubjectModel.fireTableDataChanged();
+            } catch (SubjectValidationException ex) {
+                cb.setSelected(true);
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Cannot Remove Subject", JOptionPane.WARNING_MESSAGE);
+            }
+        }
+    }
+
+    private void addSubjectToTeacher() {
+        try {
+            TeacherSubject entry = dataStore.validateAndPrepareTeacherSubject(
+                    subjectIdField.getText(), subjectNameField.getText(), editingTeacherSubjects);
+            editingTeacherSubjects.add(entry);
+            if (dataStore.findSubjectByCode(entry.getSubjectId()) == null) {
+                dataStore.addOrUpdateSubject(Subject.create(entry.getSubjectId(), entry.getSubjectName(), SubjectType.NORMAL, 4));
+            }
+            subjectNameField.setText("");
+            subjectIdField.setText("");
+            rebuildSubjectCheckboxes();
+            teacherSubjectModel.fireTableDataChanged();
+        } catch (SubjectValidationException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Subject Validation Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void removeSelectedTeacherSubject() {
+        int row = teacherSubjectTable.getSelectedRow();
+        if (row < 0 || row >= editingTeacherSubjects.size()) {
+            JOptionPane.showMessageDialog(this, "Select a subject row in the teacher's subject table to remove.",
+                    "Info", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        TeacherSubject selected = editingTeacherSubjects.get(row);
+        String teacherId = idField.getText().trim().toUpperCase();
+        try {
+            dataStore.validateTeacherSubjectRemoval(teacherId, selected.getSubjectId());
+            editingTeacherSubjects.remove(row);
+            teacherSubjectModel.fireTableDataChanged();
+            rebuildSubjectCheckboxes();
+        } catch (SubjectValidationException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Cannot Remove Subject", JOptionPane.WARNING_MESSAGE);
+        }
     }
 
     private void loadSelectedTeacher() {
@@ -339,9 +451,12 @@ public class TeachersPanel extends JPanel {
         idField.setText(t.getId());
         nameField.setText(t.getName());
         maxPerDayField.setText(String.valueOf(t.getMaxPeriodsPerDay()));
-        for (JCheckBox cb : subjectCheckBoxes) {
-            cb.setSelected(t.canTeach(cb.getActionCommand()));
+        editingTeacherSubjects.clear();
+        for (TeacherSubject ts : t.getTeacherSubjectsArray()) {
+            editingTeacherSubjects.add(new TeacherSubject(ts.getSubjectId(), ts.getSubjectName()));
         }
+        rebuildSubjectCheckboxes();
+        teacherSubjectModel.fireTableDataChanged();
         editingAvailable = t.getAvailableSlots();
         availModel.fireTableDataChanged();
         updateAvailCountLabel();
@@ -352,9 +467,11 @@ public class TeachersPanel extends JPanel {
         idField.setText("");
         nameField.setText("");
         maxPerDayField.setText("5");
-        for (JCheckBox cb : subjectCheckBoxes) {
-            cb.setSelected(false);
-        }
+        subjectNameField.setText("");
+        subjectIdField.setText("");
+        editingTeacherSubjects.clear();
+        rebuildSubjectCheckboxes();
+        teacherSubjectModel.fireTableDataChanged();
         resetEditingAvailableAllTrue();
         availModel.fireTableDataChanged();
         updateAvailCountLabel();
@@ -378,14 +495,7 @@ public class TeachersPanel extends JPanel {
             return;
         }
 
-        List<String> selectedSubjects = new ArrayList<>();
-        for (JCheckBox cb : subjectCheckBoxes) {
-            if (cb.isSelected()) {
-                selectedSubjects.add(cb.getActionCommand());
-            }
-        }
-
-        Teacher teacher = new Teacher(id, name, maxPerDay, selectedSubjects);
+        Teacher teacher = Teacher.withSubjectEntries(id, name, maxPerDay, editingTeacherSubjects);
         teacher.setAvailableSlots(editingAvailable);
         dataStore.addOrUpdateTeacher(teacher);
         refresh();
@@ -434,8 +544,45 @@ public class TeachersPanel extends JPanel {
                 case 0 -> t.getId();
                 case 1 -> t.getName();
                 case 2 -> t.getMaxPeriodsPerDay();
-                case 3 -> String.join(", ", t.getTeachableSubjectsArray());
+                case 3 -> formatTeacherSubjects(t);
                 case 4 -> t.countAvailableTeachingSlots(cfg) + " / " + (cfg.getWorkingDays() * cfg.getTeachingPeriodsPerDay());
+                default -> "";
+            };
+        }
+
+        private String formatTeacherSubjects(Teacher t) {
+            List<String> labels = new ArrayList<>();
+            for (TeacherSubject ts : t.getTeacherSubjectsArray()) {
+                labels.add(ts.getDisplayLabel());
+            }
+            return String.join(", ", labels);
+        }
+    }
+
+    private class TeacherSubjectTableModel extends AbstractTableModel {
+        private final String[] cols = {"Subject ID", "Subject Name"};
+
+        @Override
+        public int getRowCount() {
+            return editingTeacherSubjects.size();
+        }
+
+        @Override
+        public int getColumnCount() {
+            return cols.length;
+        }
+
+        @Override
+        public String getColumnName(int column) {
+            return cols[column];
+        }
+
+        @Override
+        public Object getValueAt(int rowIndex, int columnIndex) {
+            TeacherSubject ts = editingTeacherSubjects.get(rowIndex);
+            return switch (columnIndex) {
+                case 0 -> ts.getSubjectId();
+                case 1 -> ts.getSubjectName();
                 default -> "";
             };
         }

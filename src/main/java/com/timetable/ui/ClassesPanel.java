@@ -6,6 +6,7 @@ import com.timetable.model.Level;
 import com.timetable.model.Subject;
 import com.timetable.model.SubjectType;
 import com.timetable.model.Teacher;
+import com.timetable.model.TeacherSubject;
 import com.timetable.model.TimetableConfig;
 
 import javax.swing.BorderFactory;
@@ -60,6 +61,7 @@ public class ClassesPanel extends JPanel {
     private final JComboBox<String> filteredTeacherCombo = new JComboBox<>();
 
     private ClassSection currentClass;
+    private boolean updatingCombos;
 
     public ClassesPanel(DataStore dataStore, Runnable onDataChanged) {
         this.dataStore = Objects.requireNonNull(dataStore, "dataStore must not be null");
@@ -140,15 +142,23 @@ public class ClassesPanel extends JPanel {
 
         sgc.gridx = 0;
         sgc.gridy = 0;
-        addSubjForm.add(new JLabel("Pick Existing Subject:"), sgc);
+        addSubjForm.add(new JLabel("Teacher:"), sgc);
+        sgc.gridx = 1;
+        sgc.gridwidth = 3;
+        addSubjForm.add(filteredTeacherCombo, sgc);
+
+        sgc.gridwidth = 1;
+        sgc.gridx = 0;
+        sgc.gridy = 1;
+        addSubjForm.add(new JLabel("Subject (Teacher can teach):"), sgc);
         sgc.gridx = 1;
         sgc.gridwidth = 3;
         addSubjForm.add(existingSubjectCombo, sgc);
 
         sgc.gridwidth = 1;
         sgc.gridx = 0;
-        sgc.gridy = 1;
-        addSubjForm.add(new JLabel("Code / Name:"), sgc);
+        sgc.gridy = 2;
+        addSubjForm.add(new JLabel("ID / Name:"), sgc);
         sgc.gridx = 1;
         addSubjForm.add(subjectCodeField, sgc);
         sgc.gridx = 2;
@@ -157,7 +167,7 @@ public class ClassesPanel extends JPanel {
 
         sgc.gridwidth = 1;
         sgc.gridx = 0;
-        sgc.gridy = 2;
+        sgc.gridy = 3;
         addSubjForm.add(new JLabel("Type / Periods:"), sgc);
         sgc.gridx = 1;
         addSubjForm.add(subjectTypeCombo, sgc);
@@ -173,13 +183,6 @@ public class ClassesPanel extends JPanel {
         adjBtns.add(plusBtn);
         adjBtns.add(minusBtn);
         addSubjForm.add(adjBtns, sgc);
-
-        sgc.gridx = 0;
-        sgc.gridy = 3;
-        addSubjForm.add(new JLabel("Teacher (qualified):"), sgc);
-        sgc.gridx = 1;
-        sgc.gridwidth = 3;
-        addSubjForm.add(filteredTeacherCombo, sgc);
 
         JPanel subjActionRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
         subjActionRow.setBackground(UiTheme.BG_CARD);
@@ -204,49 +207,99 @@ public class ClassesPanel extends JPanel {
         split.setResizeWeight(0.42);
         add(split, BorderLayout.CENTER);
 
+        filteredTeacherCombo.addActionListener(e -> onTeacherPicked());
         existingSubjectCombo.addActionListener(e -> onExistingSubjectPicked());
         subjectTypeCombo.addActionListener(e -> onTypeChanged());
     }
 
+    private void onTeacherPicked() {
+        if (updatingCombos) {
+            return;
+        }
+        rebuildSubjectComboForSelectedTeacher();
+    }
+
     private void onExistingSubjectPicked() {
+        if (updatingCombos) {
+            return;
+        }
         Object item = existingSubjectCombo.getSelectedItem();
         if (item == null) {
             return;
         }
         String text = item.toString();
-        if (text.startsWith("(New")) {
-            refreshFilteredTeacherCombo("");
+        if (text.startsWith("(New") || text.startsWith("(No ")) {
             return;
         }
-        String code = text.split(" - ")[0].trim();
+        String code = extractCodeFromSubjectCombo(text);
         Subject s = dataStore.findSubjectByCode(code);
         if (s != null) {
             subjectCodeField.setText(s.getCode());
             subjectNameField.setText(s.getName());
             subjectTypeCombo.setSelectedItem(s.getType());
             periodsField.setText(String.valueOf(currentClass != null ? currentClass.getRequiredPeriods(s) : s.getPeriodsPerWeek()));
-            refreshFilteredTeacherCombo(s.getCode());
         }
+    }
+
+    private String extractCodeFromSubjectCombo(String text) {
+        int bracketIdx = text.lastIndexOf(" [");
+        String base = bracketIdx > 0 ? text.substring(0, bracketIdx).trim() : text.trim();
+        int open = base.lastIndexOf('(');
+        int close = base.lastIndexOf(')');
+        if (open >= 0 && close > open) {
+            return base.substring(open + 1, close).trim().toUpperCase();
+        }
+        return base.split(" - ")[0].trim().toUpperCase();
     }
 
     private void onTypeChanged() {
         SubjectType t = (SubjectType) subjectTypeCombo.getSelectedItem();
-        if (t != null && existingSubjectCombo.getSelectedIndex() == 0) {
+        if (t != null && existingSubjectCombo.getSelectedItem() != null
+                && existingSubjectCombo.getSelectedItem().toString().startsWith("(New")) {
             periodsField.setText(String.valueOf(t.getDefaultPeriodsPerWeek()));
         }
     }
 
-    private void refreshFilteredTeacherCombo(String subjectCode) {
-        filteredTeacherCombo.removeAllItems();
-        String code = subjectCode != null ? subjectCode.trim().toUpperCase() : "";
-        for (Teacher t : dataStore.getTeachersArray()) {
-            if (code.isBlank() || t.canTeach(code)) {
-                filteredTeacherCombo.addItem(t.getId() + " - " + t.getName());
+    private String getSelectedTeacherId() {
+        Object item = filteredTeacherCombo.getSelectedItem();
+        if (item == null) {
+            return "";
+        }
+        String teacherItem = item.toString();
+        return teacherItem.startsWith("(") ? "" : teacherItem.split(" - ")[0].trim().toUpperCase();
+    }
+
+    private void rebuildSubjectComboForSelectedTeacher() {
+        updatingCombos = true;
+        try {
+            Object prev = existingSubjectCombo.getSelectedItem();
+            existingSubjectCombo.removeAllItems();
+            String teacherId = getSelectedTeacherId();
+            if (teacherId.isBlank()) {
+                existingSubjectCombo.addItem("(New Subject — enter ID & Name below)");
+                for (Subject s : dataStore.getSubjectsArray()) {
+                    existingSubjectCombo.addItem(s.getName() + " (" + s.getCode() + ") [" + s.getType().getDisplayName() + "]");
+                }
+            } else {
+                Teacher t = dataStore.findTeacherById(teacherId);
+                if (t != null) {
+                    for (TeacherSubject ts : t.getTeacherSubjectsArray()) {
+                        Subject s = dataStore.findSubjectByCode(ts.getSubjectId());
+                        String typeName = s != null ? s.getType().getDisplayName() : SubjectType.NORMAL.getDisplayName();
+                        existingSubjectCombo.addItem(ts.getDisplayLabel() + " [" + typeName + "]");
+                    }
+                }
+                if (existingSubjectCombo.getItemCount() == 0) {
+                    existingSubjectCombo.addItem("(No subjects assigned to this teacher — add in Step 1)");
+                }
             }
+            if (prev != null) {
+                existingSubjectCombo.setSelectedItem(prev);
+            }
+        } finally {
+            updatingCombos = false;
         }
-        if (filteredTeacherCombo.getItemCount() == 0) {
-            filteredTeacherCombo.addItem("(No qualified teacher — assign in Step 1)");
-        }
+        onExistingSubjectPicked();
     }
 
     private void addRow(JPanel form, GridBagConstraints gc, int row, String label, Component comp) {
@@ -264,16 +317,21 @@ public class ClassesPanel extends JPanel {
     }
 
     public final void refresh() {
-        Object prev = existingSubjectCombo.getSelectedItem();
-        existingSubjectCombo.removeAllItems();
-        existingSubjectCombo.addItem("(New Subject — enter Code & Name below)");
-        for (Subject s : dataStore.getSubjectsArray()) {
-            existingSubjectCombo.addItem(s.getCode() + " - " + s.getName() + " [" + s.getType().getDisplayName() + "]");
+        updatingCombos = true;
+        try {
+            Object prevTeacher = filteredTeacherCombo.getSelectedItem();
+            filteredTeacherCombo.removeAllItems();
+            for (Teacher t : dataStore.getTeachersArray()) {
+                filteredTeacherCombo.addItem(t.getId() + " - " + t.getName());
+            }
+            filteredTeacherCombo.addItem("(Unassigned — show all subjects)");
+            if (prevTeacher != null) {
+                filteredTeacherCombo.setSelectedItem(prevTeacher);
+            }
+        } finally {
+            updatingCombos = false;
         }
-        if (prev != null) {
-            existingSubjectCombo.setSelectedItem(prev);
-        }
-        refreshFilteredTeacherCombo(subjectCodeField.getText());
+        rebuildSubjectComboForSelectedTeacher();
         classTableModel.fireTableDataChanged();
         assignTableModel.fireTableDataChanged();
     }
@@ -491,7 +549,7 @@ public class ClassesPanel extends JPanel {
     }
 
     private class AssignmentTableModel extends AbstractTableModel {
-        private final String[] cols = {"Code", "Subject Name", "Type", "Periods/Wk", "Assigned Teacher"};
+        private final String[] cols = {"Subject ID", "Subject", "Type", "Periods/Wk", "Assigned Teacher"};
 
         @Override
         public int getRowCount() {
@@ -516,7 +574,7 @@ public class ClassesPanel extends JPanel {
             Teacher t = tid.isBlank() ? null : dataStore.findTeacherById(tid);
             return switch (col) {
                 case 0 -> code;
-                case 1 -> sub != null ? sub.getName() : code;
+                case 1 -> dataStore.formatSubjectDisplay(code);
                 case 2 -> sub != null ? sub.getType().getDisplayName() : "-";
                 case 3 -> sub != null ? currentClass.getRequiredPeriods(sub) : 0;
                 case 4 -> t != null ? t.getName() + " (" + t.getId() + ")" : "(Unassigned)";

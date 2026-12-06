@@ -165,14 +165,16 @@ public class ConstraintScheduler {
                 }
 
                 if (tid == null || tid.isBlank()) {
-                    String msg = cls.getStandardLabel() + " -> " + sub.getName() + ": No teacher assigned.";
-                    classIssues.add(sub.getName() + " unassigned");
+                    String subjLabel = store.formatSubjectDisplay(code);
+                    String msg = cls.getStandardLabel() + " -> " + subjLabel + ": No teacher assigned.";
+                    classIssues.add(subjLabel + " unassigned");
                     report.warnings.add(msg);
                 } else {
                     Teacher t = store.findTeacherById(tid);
                     if (t == null) {
+                        String subjLabel = store.formatSubjectDisplay(code);
                         classIssues.add("Missing teacher " + tid);
-                        report.warnings.add(cls.getStandardLabel() + " -> " + sub.getName() + ": Teacher " + tid + " does not exist.");
+                        report.warnings.add(cls.getStandardLabel() + " -> " + subjLabel + ": Teacher " + tid + " does not exist.");
                     } else {
                         int prev = teacherDemand.getOrDefault(t.getId(), 0);
                         teacherDemand.put(t.getId(), prev + req);
@@ -229,8 +231,12 @@ public class ConstraintScheduler {
                 msg = "OK (" + required + " req / " + effectiveCap + " cap, " + rawAvail + " avail)";
             }
 
+            List<String> subjLabels = new ArrayList<>();
+            for (String code : t.getTeachableSubjectsArray()) {
+                subjLabels.add(store.formatSubjectDisplay(code));
+            }
             report.teacherRows.add(new AvailabilityReport.TeacherFeasibilityRow(
-                    t.getId(), t.getName(), String.join(", ", t.getTeachableSubjectsArray()),
+                    t.getId(), t.getName(), String.join(", ", subjLabels),
                     required, rawAvail, effectiveCap, ok, msg
             ));
         }

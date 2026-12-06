@@ -78,7 +78,7 @@ public class AvailabilityCheckPanel extends JPanel {
         topBar.add(rightBtns, BorderLayout.EAST);
 
         UiTheme.styleTable(teacherTable, 26);
-        teacherTable.setDefaultRenderer(Object.class, new StatusRenderer(5));
+        teacherTable.setDefaultRenderer(Object.class, new StatusRenderer(6));
         JPanel teacherCard = new JPanel(new BorderLayout());
         teacherCard.setBackground(UiTheme.BG_CARD);
         teacherCard.setBorder(UiTheme.cardBorder("Teacher Availability Check (Required vs Available Slots)"));
@@ -163,7 +163,7 @@ public class AvailabilityCheckPanel extends JPanel {
     }
 
     private static class TeacherFeasibilityModel extends AbstractTableModel {
-        private final String[] cols = {"ID", "Teacher Name", "Required/Wk", "Grid Avail", "Max/Day Cap", "Status", "Details"};
+        private final String[] cols = {"ID", "Teacher Name", "Subjects", "Required/Wk", "Grid Avail", "Max/Day Cap", "Status", "Details"};
         private List<AvailabilityReport.TeacherFeasibilityRow> rows = new ArrayList<>();
 
         void setRows(List<AvailabilityReport.TeacherFeasibilityRow> rows) {
@@ -192,11 +192,12 @@ public class AvailabilityCheckPanel extends JPanel {
             return switch (c) {
                 case 0 -> row.teacherId;
                 case 1 -> row.teacherName;
-                case 2 -> row.requiredPeriods;
-                case 3 -> row.rawAvailableSlots;
-                case 4 -> row.effectiveCapacity;
-                case 5 -> row.ok ? "OK" : "SHORTAGE";
-                case 6 -> row.statusMessage;
+                case 2 -> row.subjectsSummary;
+                case 3 -> row.requiredPeriods;
+                case 4 -> row.rawAvailableSlots;
+                case 5 -> row.effectiveCapacity;
+                case 6 -> row.ok ? "OK" : "SHORTAGE";
+                case 7 -> row.statusMessage;
                 default -> "";
             };
         }

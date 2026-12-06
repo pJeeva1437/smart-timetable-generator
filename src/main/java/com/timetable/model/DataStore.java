@@ -1,11 +1,14 @@
 package com.timetable.model;
 
+import com.timetable.exceptions.SubjectValidationException;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 /**
  * OOP CONCEPT: Dual collection storage (ArrayList AND arrays of objects Teacher[], Subject[], ClassSection[]).
+ * Includes custom-exception validation for Teacher Subject ID + Name uniqueness and class-usage checks.
  */
 public class DataStore {
     private final ArrayList<Teacher> teachers = new ArrayList<>();
@@ -23,6 +26,111 @@ public class DataStore {
         teachersArray = teachers.toArray(new Teacher[0]);
         subjectsArray = subjects.toArray(new Subject[0]);
         classesArray = classes.toArray(new ClassSection[0]);
+    }
+
+    /**
+     * Validates adding a (subjectId, subjectName) pair to a teacher's subject list using
+     * custom exception SubjectValidationException with try/throw/finally.
+     */
+    public TeacherSubject validateAndPrepareTeacherSubject(String rawSubjectId,
+                                                           String rawSubjectName,
+                                                           List<TeacherSubject> currentTeacherSubjects)
+            throws SubjectValidationException {
+        try {
+            String subId = rawSubjectId != null ? rawSubjectId.trim().toUpperCase() : "";
+            String subName = rawSubjectName != null ? rawSubjectName.trim() : "";
+
+            if (subId.isBlank() || subName.isBlank()) {
+                throw new SubjectValidationException("Both Subject ID and Subject Name are required.");
+            }
+
+            // Reject duplicate on the same teacher
+            if (currentTeacherSubjects != null) {
+                for (TeacherSubject existing : currentTeacherSubjects) {
+                    if (existing.getSubjectId().equalsIgnoreCase(subId)) {
+                        throw new SubjectValidationException(
+                                "This teacher already has subject " + existing.getDisplayLabel() + ".");
+                    }
+                    if (existing.getSubjectName().equalsIgnoreCase(subName)) {
+                        throw new SubjectValidationException(
+                                "This teacher already has subject \"" + existing.getSubjectName()
+                                        + "\" with ID " + existing.getSubjectId() + ".");
+                    }
+                }
+            }
+
+            // Check Subject ID uniqueness across the entire app (catalog + all teachers)
+            Subject catalogMatch = findSubjectByCode(subId);
+            if (catalogMatch != null && !catalogMatch.getName().equalsIgnoreCase(subName)) {
+                throw new SubjectValidationException(
+                        "Subject ID \"" + subId + "\" is already used for \""
+                                + catalogMatch.getName() + "\". Use a unique ID or enter the exact same name.");
+            }
+
+            for (Teacher t : teachersArray) {
+                for (TeacherSubject ts : t.getTeacherSubjectsArray()) {
+                    if (ts.getSubjectId().equalsIgnoreCase(subId)
+                            && !ts.getSubjectName().equalsIgnoreCase(subName)) {
+                        throw new SubjectValidationException(
+                                "Subject ID \"" + subId + "\" is already used for \""
+                                        + ts.getSubjectName() + "\" (Teacher: " + t.getName()
+                                        + "). Use a unique ID or enter the exact same name.");
+                    }
+                }
+            }
+
+            // Register in global subject catalog if new
+            if (catalogMatch == null) {
+                addOrUpdateSubject(Subject.create(subId, subName, SubjectType.NORMAL, 4));
+            }
+            return new TeacherSubject(subId, catalogMatch != null ? catalogMatch.getName() : subName);
+        } finally {
+            syncArrays();
+        }
+    }
+
+    /**
+     * Checks whether a subject can be removed from a teacher; blocks if used in any class.
+     */
+    public void validateTeacherSubjectRemoval(String teacherId, String subjectId)
+            throws SubjectValidationException {
+        if (teacherId == null || teacherId.isBlank() || subjectId == null || subjectId.isBlank()) {
+            return;
+        }
+        String tid = teacherId.trim().toUpperCase();
+        String sid = subjectId.trim().toUpperCase();
+        List<String> usingClasses = new ArrayList<>();
+        for (ClassSection cls : classesArray) {
+            String assignedTeacher = cls.getSubjectTeacherMap().get(sid);
+            if (tid.equalsIgnoreCase(assignedTeacher)) {
+                usingClasses.add(cls.getDisplayName());
+            }
+        }
+        if (!usingClasses.isEmpty()) {
+            Subject sub = findSubjectByCode(sid);
+            String label = sub != null ? (sub.getName() + " (" + sid + ")") : sid;
+            throw new SubjectValidationException(
+                    "Cannot remove " + label + " from this teacher because it is currently used in class: "
+                            + String.join(", ", usingClasses) + ".");
+        }
+    }
+
+    public String formatSubjectDisplay(String subjectCode) {
+        if (subjectCode == null || subjectCode.isBlank()) {
+            return "";
+        }
+        Subject sub = findSubjectByCode(subjectCode);
+        if (sub != null) {
+            return sub.getName() + " (" + sub.getCode() + ")";
+        }
+        for (Teacher t : teachersArray) {
+            for (TeacherSubject ts : t.getTeacherSubjectsArray()) {
+                if (ts.getSubjectId().equalsIgnoreCase(subjectCode.trim())) {
+                    return ts.getDisplayLabel();
+                }
+            }
+        }
+        return subjectCode.trim().toUpperCase();
     }
 
     public ArrayList<Teacher> getTeachers() {

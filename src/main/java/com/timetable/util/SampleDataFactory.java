@@ -6,9 +6,11 @@ import com.timetable.model.Level;
 import com.timetable.model.Subject;
 import com.timetable.model.SubjectType;
 import com.timetable.model.Teacher;
+import com.timetable.model.TeacherSubject;
 import com.timetable.model.TimetableConfig;
 
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -65,44 +67,44 @@ public class SampleDataFactory {
         store.addOrUpdateSubject(Subject.create("ELC303", "Technical Communication", SubjectType.NORMAL, 2));
 
         // 10 Teachers, each with a distinct availability pattern
-        Teacher t01 = new Teacher("T01", "Dr. Ananya Sharma", 5, List.of("MAT101"));
+        Teacher t01 = createTeacher(store, "T01", "Dr. Ananya Sharma", 5, List.of("MAT101"));
         t01.setAvailable(5, 6, false);
         t01.setAvailable(5, 7, false); // Unavailable Sat afternoon
 
-        Teacher t02 = new Teacher("T02", "Dr. Kavita Rao", 5, List.of("MAT101", "COM203", "ELC302"));
+        Teacher t02 = createTeacher(store, "T02", "Dr. Kavita Rao", 5, List.of("MAT101", "COM203", "ELC302"));
         t02.setAvailable(4, 0, false);
         t02.setAvailable(4, 1, false); // Unavailable Fri morning
 
-        Teacher t03 = new Teacher("T03", "Dr. Rajesh Kulkarni", 5, List.of("SCI102", "SCL105", "ELC302"));
+        Teacher t03 = createTeacher(store, "T03", "Dr. Rajesh Kulkarni", 5, List.of("SCI102", "SCL105", "ELC302"));
         t03.setAvailable(2, 6, false);
         t03.setAvailable(2, 7, false); // Unavailable Wed afternoon
 
-        Teacher t04 = new Teacher("T04", "Mrs. Priya Menon", 5, List.of("SCI102", "SCL105"));
+        Teacher t04 = createTeacher(store, "T04", "Mrs. Priya Menon", 5, List.of("SCI102", "SCL105"));
         t04.setAvailable(1, 0, false);
         t04.setAvailable(3, 7, false); // Unavailable Tue P1 & Thu P6
 
-        Teacher t05 = new Teacher("T05", "Ms. Meera Iyer", 5, List.of("ENG103", "ELC303"));
+        Teacher t05 = createTeacher(store, "T05", "Ms. Meera Iyer", 5, List.of("ENG103", "ELC303"));
         t05.setAvailable(0, 0, false);
         t05.setAvailable(5, 6, false);
         t05.setAvailable(5, 7, false); // Unavailable Mon P1 & Sat afternoon
 
-        Teacher t06 = new Teacher("T06", "Mr. Rohan Deshmukh", 5, List.of("ENG103", "SOC104"));
+        Teacher t06 = createTeacher(store, "T06", "Mr. Rohan Deshmukh", 5, List.of("ENG103", "SOC104"));
         t06.setAvailable(2, 0, false);
         t06.setAvailable(2, 1, false); // Unavailable Wed morning
 
-        Teacher t07 = new Teacher("T07", "Prof. Vikram Nair", 5, List.of("CSC201", "CSL204", "ELC302"));
+        Teacher t07 = createTeacher(store, "T07", "Prof. Vikram Nair", 5, List.of("CSC201", "CSL204", "ELC302"));
         t07.setAvailable(0, 0, false);
         t07.setAvailable(4, 7, false); // Unavailable Mon P1 & Fri P6
 
-        Teacher t08 = new Teacher("T08", "Prof. Siddharth Bose", 5, List.of("CSC201", "CSL204"));
+        Teacher t08 = createTeacher(store, "T08", "Prof. Siddharth Bose", 5, List.of("CSC201", "CSL204"));
         t08.setAvailable(5, 0, false);
         t08.setAvailable(5, 1, false); // Unavailable Sat morning
 
-        Teacher t09 = new Teacher("T09", "Dr. Neha Kapoor", 5, List.of("AIM301", "DBMS202"));
+        Teacher t09 = createTeacher(store, "T09", "Dr. Neha Kapoor", 5, List.of("AIM301", "DBMS202"));
         t09.setAvailable(1, 6, false);
         t09.setAvailable(1, 7, false); // Unavailable Tue afternoon
 
-        Teacher t10 = new Teacher("T10", "Mr. Arjun Verma", 5, List.of("COM203", "DBMS202", "ELC303"));
+        Teacher t10 = createTeacher(store, "T10", "Mr. Arjun Verma", 5, List.of("COM203", "DBMS202", "ELC303"));
         t10.setAvailable(3, 0, false);
         t10.setAvailable(3, 1, false); // Unavailable Thu morning
 
@@ -193,6 +195,15 @@ public class SampleDataFactory {
                     cfg.getBreakPeriodIndex(), cfg.getLunchPeriodIndex());
         }
         store.syncArrays();
+    }
+
+    private static Teacher createTeacher(DataStore store, String id, String name, int maxPerDay, List<String> codes) {
+        List<TeacherSubject> entries = new ArrayList<>();
+        for (String code : codes) {
+            Subject sub = store.findSubjectByCode(code);
+            entries.add(new TeacherSubject(code, sub != null ? sub.getName() : code));
+        }
+        return Teacher.withSubjectEntries(id, name, maxPerDay, entries);
     }
 
     /**

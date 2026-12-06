@@ -84,7 +84,9 @@ public class Slot implements Schedulable {
             return "FREE";
         }
         String labSuffix = labPart > 0 ? " [Lab " + labPart + "/2]" : "";
-        String subjLabel = (subjectName != null && !subjectName.isBlank()) ? subjectName : subjectCode;
+        String subjLabel = (subjectName != null && !subjectName.isBlank())
+                ? subjectName + " (" + subjectCode + ")"
+                : subjectCode;
         String teacherLabel = (teacherName != null && !teacherName.isBlank()) ? teacherName : teacherId;
         return subjLabel + labSuffix + " (" + teacherLabel + ")";
     }

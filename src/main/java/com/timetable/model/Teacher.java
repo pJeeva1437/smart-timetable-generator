@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * OOP CONCEPT: Class with getters/setters, 2D availability array (availableSlots),
- * and dual collection storage (ArrayList + String[]).
+ * and dual collection storage (ArrayList + arrays for TeacherSubject[] and String[]).
  * true in availableSlots[day][period] means the teacher IS available at that slot.
  */
 public class Teacher {
@@ -17,22 +17,31 @@ public class Teacher {
     private String name;
     private int maxPeriodsPerDay;
 
-    // OOP CONCEPT: Collection stored both as ArrayList and as an array
+    // OOP CONCEPT: Collection stored both as ArrayList and as an array (Subject IDs + TeacherSubject pairs)
+    private ArrayList<TeacherSubject> teacherSubjects;
+    private TeacherSubject[] teacherSubjectsArray;
     private ArrayList<String> teachableSubjects;
     private String[] teachableSubjectsArray;
 
     // OOP CONCEPT: 2D array representing teacher availability [dayIndex][periodIndex]
-    // true = Available, false = Not available
     private boolean[][] availableSlots;
 
-    public Teacher(String id, String name, int maxPeriodsPerDay, List<String> teachableSubjects) {
+    public Teacher(String id, String name, int maxPeriodsPerDay, List<String> teachableSubjectIds) {
         this.id = id != null ? id.trim().toUpperCase() : "";
         this.name = name != null ? name.trim() : "";
         this.maxPeriodsPerDay = Math.max(1, maxPeriodsPerDay);
+        this.teacherSubjects = new ArrayList<>();
         this.teachableSubjects = new ArrayList<>();
-        setTeachableSubjects(teachableSubjects);
+        setTeachableSubjects(teachableSubjectIds);
         this.availableSlots = new boolean[MAX_DAYS][MAX_PERIODS];
         markAllAvailable();
+    }
+
+    public static Teacher withSubjectEntries(String id, String name, int maxPeriodsPerDay,
+                                             List<TeacherSubject> subjectEntries) {
+        Teacher t = new Teacher(id, name, maxPeriodsPerDay, null);
+        t.setTeacherSubjects(subjectEntries);
+        return t;
     }
 
     public String getId() {
@@ -59,6 +68,53 @@ public class Teacher {
         this.maxPeriodsPerDay = Math.max(1, maxPeriodsPerDay);
     }
 
+    public ArrayList<TeacherSubject> getTeacherSubjects() {
+        return new ArrayList<>(teacherSubjects);
+    }
+
+    public TeacherSubject[] getTeacherSubjectsArray() {
+        return Arrays.copyOf(teacherSubjectsArray, teacherSubjectsArray.length);
+    }
+
+    public void setTeacherSubjects(List<TeacherSubject> entries) {
+        this.teacherSubjects.clear();
+        this.teachableSubjects.clear();
+        if (entries != null) {
+            for (TeacherSubject ts : entries) {
+                if (ts != null && !ts.getSubjectId().isBlank()) {
+                    TeacherSubject copy = new TeacherSubject(ts.getSubjectId(), ts.getSubjectName());
+                    if (!this.teacherSubjects.contains(copy)) {
+                        this.teacherSubjects.add(copy);
+                        this.teachableSubjects.add(copy.getSubjectId());
+                    }
+                }
+            }
+        }
+        syncSubjectArrays();
+    }
+
+    public void addTeacherSubject(String subjectId, String subjectName) {
+        if (subjectId == null || subjectId.isBlank()) {
+            return;
+        }
+        TeacherSubject entry = new TeacherSubject(subjectId, subjectName);
+        if (!teacherSubjects.contains(entry)) {
+            teacherSubjects.add(entry);
+            teachableSubjects.add(entry.getSubjectId());
+            syncSubjectArrays();
+        }
+    }
+
+    public void removeTeacherSubject(String subjectId) {
+        if (subjectId == null) {
+            return;
+        }
+        String norm = subjectId.trim().toUpperCase();
+        teacherSubjects.removeIf(ts -> ts.getSubjectId().equalsIgnoreCase(norm));
+        teachableSubjects.removeIf(s -> s.equalsIgnoreCase(norm));
+        syncSubjectArrays();
+    }
+
     public ArrayList<String> getTeachableSubjects() {
         return new ArrayList<>(teachableSubjects);
     }
@@ -68,6 +124,7 @@ public class Teacher {
     }
 
     public void setTeachableSubjects(List<String> subjects) {
+        this.teacherSubjects.clear();
         this.teachableSubjects.clear();
         if (subjects != null) {
             for (String code : subjects) {
@@ -75,10 +132,16 @@ public class Teacher {
                     String normalized = code.trim().toUpperCase();
                     if (!this.teachableSubjects.contains(normalized)) {
                         this.teachableSubjects.add(normalized);
+                        this.teacherSubjects.add(new TeacherSubject(normalized, normalized));
                     }
                 }
             }
         }
+        syncSubjectArrays();
+    }
+
+    private void syncSubjectArrays() {
+        this.teacherSubjectsArray = this.teacherSubjects.toArray(new TeacherSubject[0]);
         this.teachableSubjectsArray = this.teachableSubjects.toArray(new String[0]);
     }
 
@@ -148,9 +211,6 @@ public class Teacher {
         }
     }
 
-    /**
-     * Counts total available non-break teaching slots across the configured week.
-     */
     public int countAvailableTeachingSlots(TimetableConfig config) {
         int count = 0;
         for (int d = 0; d < config.getWorkingDays(); d++) {
@@ -163,9 +223,6 @@ public class Teacher {
         return count;
     }
 
-    /**
-     * Effective weekly capacity considering both availability grid and maxPeriodsPerDay.
-     */
     public int countEffectiveWeeklyCapacity(TimetableConfig config) {
         int cap = 0;
         for (int d = 0; d < config.getWorkingDays(); d++) {

@@ -430,7 +430,12 @@ public class ViewAdjustPanel extends JPanel {
             } else if (slot.isOccupiedTeachingSlot()) {
                 String lab = slot.getLabPart() > 0 ? " [Lab " + slot.getLabPart() + "/2]" : "";
                 String teacherLabel = !slot.getTeacherName().isBlank() ? slot.getTeacherName() : slot.getTeacherId();
-                setText("<html><center><b>" + slot.getSubjectName() + lab + "</b><br>"
+                String subjLabel = !slot.getSubjectName().isBlank()
+                        ? (!slot.getSubjectCode().isBlank()
+                            ? slot.getSubjectName() + " (" + slot.getSubjectCode() + ")"
+                            : slot.getSubjectName())
+                        : slot.getSubjectCode();
+                setText("<html><center><b>" + subjLabel + lab + "</b><br>"
                         + teacherLabel + "<br><span style='color:#475569'>" + timeRange + "</span></center></html>");
             } else {
                 setText("<html><center><b>FREE</b><br><span style='color:#64748b'>" + timeRange + "</span></center></html>");

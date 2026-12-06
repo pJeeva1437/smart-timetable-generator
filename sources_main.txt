@@ -1,5 +1,6 @@
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\exceptions\ClassClashException.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\exceptions\OverloadedTeacherException.java
+C:\Users\vpm01\Timetable\src\main\java\com\timetable\exceptions\SubjectValidationException.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\exceptions\TeacherClashException.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\exceptions\TeacherUnavailableException.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\model\Adjustable.java
@@ -15,6 +16,7 @@ C:\Users\vpm01\Timetable\src\main\java\com\timetable\model\Slot.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\model\Subject.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\model\SubjectType.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\model\Teacher.java
+C:\Users\vpm01\Timetable\src\main\java\com\timetable\model\TeacherSubject.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\model\TimetableChange.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\model\TimetableConfig.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\scheduler\AvailabilityReport.java

@@ -5,7 +5,7 @@ A plain Java (JDK 17+) Swing desktop application that generates clash-free schoo
 ## 6-Step Workflow
 
 1. **Step 1 — Teachers & Availability**
-   - Add/edit teachers (`ID`, `Name`, `Max Periods/Day`, `Subjects they can teach`).
+   - Add/edit teachers (`ID`, `Name`, `Max Periods/Day`, `Subjects they can teach`), and add teacher subjects directly with **Subject Name** + **Subject ID** (with global ID uniqueness validation and an editable `Subject ID | Subject Name` table).
    - Click cells on the **2D Availability Grid** (Mon–Sat × Periods) to toggle **Available** / **Not available**, or use **"Mark whole day unavailable"**, **"Mark period unavailable for all days"**, and **"All available"**.
    - Live total available slots counter.
 

@@ -2,6 +2,7 @@ package com.timetable;
 
 import com.timetable.exceptions.ClassClashException;
 import com.timetable.exceptions.OverloadedTeacherException;
+import com.timetable.exceptions.SubjectValidationException;
 import com.timetable.exceptions.TeacherClashException;
 import com.timetable.exceptions.TeacherUnavailableException;
 import com.timetable.model.ClassSection;
@@ -15,6 +16,7 @@ import com.timetable.model.Slot;
 import com.timetable.model.Subject;
 import com.timetable.model.SubjectType;
 import com.timetable.model.Teacher;
+import com.timetable.model.TeacherSubject;
 import com.timetable.model.TimetableConfig;
 import com.timetable.scheduler.AvailabilityReport;
 import com.timetable.scheduler.ClashValidator;
@@ -74,6 +76,8 @@ public class TimetableTests {
         runTest("Manual Swap Validation & Stack Undo", TimetableTests::testSwapAndUndo);
         runTest("Feasible Sample Data Generation Rules (10 teachers, 8 classes, 12 subjects)", TimetableTests::testFeasibleGenerationRules);
         runTest("Teacher-wise View, Summary, Persistence & CSV/TXT Export", TimetableTests::testTeacherViewPersistenceAndExport);
+        runTest("Subject ID + Name Validation, Removal Guard & Persistence", TimetableTests::testSubjectIdValidationAndPersistence);
+        runTest("Legacy teachers.csv Without Subject IDs Loads Cleanly", TimetableTests::testLegacyTeachersCsvWithoutSubjectIds);
         runTest("6-Step Swing UI Walkthrough & Generate Timetable", TimetableTests::testSixStepSwingUiWalkthrough);
 
         System.out.println("\n--------------------------------------------------");
@@ -414,8 +418,97 @@ public class TimetableTests {
         String tCsvStr = Files.readString(tCsv.toPath(), StandardCharsets.UTF_8);
         String txtStr = Files.readString(txtFile.toPath(), StandardCharsets.UTF_8);
         assertTrue(clsCsvStr.contains("P1 09:30-10:30") && clsCsvStr.contains("BREAK 11:30-11:50"), "Class CSV must include times");
-        assertTrue(tCsvStr.contains("10th Std") && tCsvStr.contains("LUNCH 13:50-14:30"), "Teacher CSV must include standards and times");
-        assertTrue(txtStr.contains("P1 09:30-10:30") && txtStr.contains("10th Std B"), "Printable TXT must include times and standards");
+        assertTrue(clsCsvStr.contains("MAT101"), "Class CSV must include Subject IDs");
+        assertTrue(tCsvStr.contains("10th Std") && tCsvStr.contains("MAT101") && tCsvStr.contains("LUNCH 13:50-14:30"), "Teacher CSV must include standards, subject IDs, and times");
+        assertTrue(txtStr.contains("P1 09:30-10:30") && txtStr.contains("10th Std B") && txtStr.contains("MAT101"), "Printable TXT must include times, subject IDs, and standards");
+    }
+
+    private static void testSubjectIdValidationAndPersistence() throws Exception {
+        DataStore store = SampleDataFactory.createSampleDataStore();
+
+        List<TeacherSubject> current = new java.util.ArrayList<>();
+        TeacherSubject s1 = store.validateAndPrepareTeacherSubject("MAT501", "Discrete Math", current);
+        current.add(s1);
+        store.addOrUpdateSubject(Subject.create(s1.getSubjectId(), s1.getSubjectName(), SubjectType.NORMAL, 4));
+        TeacherSubject s2 = store.validateAndPrepareTeacherSubject("CS502", "Compiler Design", current);
+        current.add(s2);
+        store.addOrUpdateSubject(Subject.create(s2.getSubjectId(), s2.getSubjectName(), SubjectType.NORMAL, 4));
+
+        Teacher custom = Teacher.withSubjectEntries("T99", "Prof. Custom", 5, current);
+        store.addOrUpdateTeacher(custom);
+
+        // Save and reload
+        File tempDir = Files.createTempDirectory("timetable_subjid_test_").toFile();
+        PersistenceManager pm = new PersistenceManager(tempDir.getAbsolutePath());
+        pm.saveAll(store);
+
+        DataStore reloaded = new DataStore();
+        pm.loadAll(reloaded);
+        Teacher reloadedCustom = reloaded.findTeacherById("T99");
+        assertTrue(reloadedCustom != null, "Custom teacher must reload");
+        assertEquals(2, reloadedCustom.getTeacherSubjects().size(), "Custom teacher must keep 2 subjects");
+        assertEquals("MAT501", reloadedCustom.getTeacherSubjects().get(0).getSubjectId(), "Subject ID 1 preserved");
+        assertEquals("Discrete Math", reloadedCustom.getTeacherSubjects().get(0).getSubjectName(), "Subject Name 1 preserved");
+        assertEquals("CS502", reloadedCustom.getTeacherSubjects().get(1).getSubjectId(), "Subject ID 2 preserved");
+
+        // Reject duplicate Subject ID with different Subject Name
+        boolean caughtConflict = false;
+        try {
+            reloaded.validateAndPrepareTeacherSubject("MAT501", "Linear Algebra", new java.util.ArrayList<>());
+        } catch (SubjectValidationException ex) {
+            caughtConflict = true;
+        }
+        assertTrue(caughtConflict, "Must reject duplicate Subject ID with a different Subject Name");
+
+        // Allow same Subject ID + same Subject Name for another teacher
+        TeacherSubject shared = reloaded.validateAndPrepareTeacherSubject("MAT501", "Discrete Math", new java.util.ArrayList<>());
+        assertEquals("MAT501", shared.getSubjectId(), "Same ID + same Name must be allowed for another teacher");
+
+        // Reject adding same subject twice to the same teacher
+        boolean caughtDup = false;
+        try {
+            reloaded.validateAndPrepareTeacherSubject("MAT501", "Discrete Math", reloadedCustom.getTeacherSubjects());
+        } catch (SubjectValidationException ex) {
+            caughtDup = true;
+        }
+        assertTrue(caughtDup, "Must reject adding the same subject twice to the same teacher");
+
+        // Reject blank values
+        boolean caughtBlank = false;
+        try {
+            reloaded.validateAndPrepareTeacherSubject("", "Physics", new java.util.ArrayList<>());
+        } catch (SubjectValidationException ex) {
+            caughtBlank = true;
+        }
+        assertTrue(caughtBlank, "Must reject blank Subject ID");
+
+        // Reject removing a subject already used by a class
+        boolean caughtInUse = false;
+        try {
+            reloaded.validateTeacherSubjectRemoval("T01", "MAT101");
+        } catch (SubjectValidationException ex) {
+            caughtInUse = ex.getMessage().contains("10th Std A");
+        }
+        assertTrue(caughtInUse, "Must block removing a teacher's subject used in a class and name the class");
+    }
+
+    private static void testLegacyTeachersCsvWithoutSubjectIds() throws Exception {
+        File tempDir = Files.createTempDirectory("timetable_legacy_csv_").toFile();
+        File teachersCsv = new File(tempDir, "teachers.csv");
+        String legacy = "id,name,maxPeriodsPerDay,teachableSubjects,unavailableSlots\n"
+                + "T50,Legacy Teacher,5,Physics;Chemistry,\n";
+        Files.writeString(teachersCsv.toPath(), legacy, StandardCharsets.UTF_8);
+
+        DataStore store = new DataStore();
+        PersistenceManager pm = new PersistenceManager(tempDir.getAbsolutePath());
+        pm.loadAll(store);
+
+        Teacher loaded = store.findTeacherById("T50");
+        assertTrue(loaded != null, "Legacy teacher must load");
+        assertEquals(2, loaded.getTeacherSubjects().size(), "Legacy teacher must get 2 auto-ID subjects");
+        assertEquals("PHY1", loaded.getTeacherSubjects().get(0).getSubjectId(), "First legacy subject gets PHY1");
+        assertEquals("Physics", loaded.getTeacherSubjects().get(0).getSubjectName(), "First legacy subject name preserved");
+        assertEquals("CHE1", loaded.getTeacherSubjects().get(1).getSubjectId(), "Second legacy subject gets CHE1");
     }
 
     private static void testSixStepSwingUiWalkthrough() throws Exception {

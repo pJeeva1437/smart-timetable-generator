@@ -74,7 +74,10 @@ public class ScheduleHelper {
                             && teacher.getId().equalsIgnoreCase(slot.getTeacherId())) {
                         String labTag = slot.getLabPart() > 0 ? " [Lab " + slot.getLabPart() + "/2]" : "";
                         String subjName = (slot.getSubjectName() != null && !slot.getSubjectName().isBlank())
-                                ? slot.getSubjectName() : slot.getSubjectCode();
+                                ? (!slot.getSubjectCode().isBlank()
+                                    ? slot.getSubjectName() + " (" + slot.getSubjectCode() + ")"
+                                    : slot.getSubjectName())
+                                : slot.getSubjectCode();
                         grid[d][p] = cls.getStandardLabel() + " - " + subjName + labTag
                                 + " | " + config.getSlotTimeRange(p);
                     }

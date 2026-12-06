@@ -8,6 +8,7 @@ import com.timetable.model.Slot;
 import com.timetable.model.Subject;
 import com.timetable.model.SubjectType;
 import com.timetable.model.Teacher;
+import com.timetable.model.TeacherSubject;
 import com.timetable.model.TimetableConfig;
 
 import java.io.BufferedReader;
@@ -64,14 +65,14 @@ public class PersistenceManager {
             store.setConfig(loadConfigJson(cfgFile));
         }
 
-        File teachersFile = new File(dataDir, "teachers.csv");
-        if (teachersFile.exists()) {
-            store.setTeachers(loadTeachers(teachersFile));
-        }
-
         File subjectsFile = new File(dataDir, "subjects.csv");
         if (subjectsFile.exists()) {
             store.setSubjects(loadSubjects(subjectsFile));
+        }
+
+        File teachersFile = new File(dataDir, "teachers.csv");
+        if (teachersFile.exists()) {
+            store.setTeachers(loadTeachers(store, teachersFile));
         }
 
         File classesFile = new File(dataDir, "classes.csv");
@@ -137,7 +138,15 @@ public class PersistenceManager {
         try (PrintWriter out = new PrintWriter(new FileWriter(file, StandardCharsets.UTF_8))) {
             out.println("id,name,maxPeriodsPerDay,teachableSubjects,unavailableSlots");
             for (Teacher t : store.getTeachersArray()) {
-                String subjectsJoined = String.join(";", t.getTeachableSubjectsArray());
+                StringBuilder subjectsJoined = new StringBuilder();
+                for (TeacherSubject ts : t.getTeacherSubjectsArray()) {
+                    if (subjectsJoined.length() > 0) {
+                        subjectsJoined.append(';');
+                    }
+                    String safeId = ts.getSubjectId().replace("|", "").replace(";", "").trim();
+                    String safeName = ts.getSubjectName().replace("|", "/").replace(";", ",").trim();
+                    subjectsJoined.append(safeId).append('|').append(safeName);
+                }
                 StringBuilder unavail = new StringBuilder();
                 boolean[][] grid = t.getAvailableSlots();
                 for (int d = 0; d < Teacher.MAX_DAYS; d++) {
@@ -151,12 +160,12 @@ public class PersistenceManager {
                     }
                 }
                 out.println(csv(t.getId()) + "," + csv(t.getName()) + "," + t.getMaxPeriodsPerDay()
-                        + "," + csv(subjectsJoined) + "," + csv(unavail.toString()));
+                        + "," + csv(subjectsJoined.toString()) + "," + csv(unavail.toString()));
             }
         }
     }
 
-    private List<Teacher> loadTeachers(File file) throws IOException {
+    private List<Teacher> loadTeachers(DataStore store, File file) throws IOException {
         List<Teacher> list = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(file, StandardCharsets.UTF_8))) {
             br.readLine();
@@ -172,15 +181,42 @@ public class PersistenceManager {
                 String id = cols.get(0);
                 String name = cols.get(1);
                 int maxPerDay = Integer.parseInt(cols.get(2).trim());
-                List<String> teachable = new ArrayList<>();
+                List<TeacherSubject> entries = new ArrayList<>();
                 if (cols.size() > 3 && !cols.get(3).isBlank()) {
-                    for (String s : cols.get(3).split(";")) {
-                        if (!s.isBlank()) {
-                            teachable.add(s.trim());
+                    for (String raw : cols.get(3).split(";")) {
+                        String token = raw.trim();
+                        if (token.isEmpty()) {
+                            continue;
+                        }
+                        int pipeIdx = token.indexOf('|');
+                        if (pipeIdx > 0) {
+                            String subId = token.substring(0, pipeIdx).trim().toUpperCase();
+                            String subName = token.substring(pipeIdx + 1).trim();
+                            if (!subId.isEmpty() && !subName.isEmpty()) {
+                                entries.add(new TeacherSubject(subId, subName));
+                                if (store.findSubjectByCode(subId) == null) {
+                                    store.addOrUpdateSubject(Subject.create(subId, subName, SubjectType.NORMAL, 4));
+                                }
+                            }
+                        } else {
+                            // Backward compatibility for legacy CSV without Subject IDs
+                            Subject byCode = store.findSubjectByCode(token);
+                            if (byCode != null) {
+                                entries.add(new TeacherSubject(byCode.getCode(), byCode.getName()));
+                            } else {
+                                Subject byName = findSubjectByName(store, token);
+                                if (byName != null) {
+                                    entries.add(new TeacherSubject(byName.getCode(), byName.getName()));
+                                } else {
+                                    String generatedId = generateLegacySubjectId(store, token);
+                                    store.addOrUpdateSubject(Subject.create(generatedId, token, SubjectType.NORMAL, 4));
+                                    entries.add(new TeacherSubject(generatedId, token));
+                                }
+                            }
                         }
                     }
                 }
-                Teacher teacher = new Teacher(id, name, maxPerDay, teachable);
+                Teacher teacher = Teacher.withSubjectEntries(id, name, maxPerDay, entries);
                 if (cols.size() > 4 && !cols.get(4).isBlank()) {
                     for (String token : cols.get(4).split(";")) {
                         String[] parts = token.split(":");
@@ -195,6 +231,25 @@ public class PersistenceManager {
             }
         }
         return list;
+    }
+
+    private Subject findSubjectByName(DataStore store, String name) {
+        for (Subject s : store.getSubjects()) {
+            if (s.getName().equalsIgnoreCase(name)) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    private String generateLegacySubjectId(DataStore store, String subjectName) {
+        String letters = subjectName.replaceAll("[^A-Za-z]", "").toUpperCase();
+        String prefix = letters.length() >= 3 ? letters.substring(0, 3) : (letters + "SUB").substring(0, 3);
+        int num = 1;
+        while (store.findSubjectByCode(prefix + num) != null) {
+            num++;
+        }
+        return prefix + num;
     }
 
     private void saveSubjects(DataStore store, File file) throws IOException {
