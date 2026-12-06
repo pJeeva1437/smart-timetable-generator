@@ -22,16 +22,19 @@ import java.util.Objects;
 
 /**
  * Main Swing Desktop Frame for Smart Timetable Generator.
+ * Tabs: Teachers, Subjects, Classes & Sections, Generate Timetable, Section-wise, Teacher-wise, Reports.
  */
 public class MainFrame extends JFrame {
     private final DataStore dataStore;
     private final PersistenceManager persistence;
     private final TimetableEditor editor = new TimetableEditor();
 
-    private final TimetableWorkspacePanel timetablePanel;
     private final TeachersPanel teachersPanel;
     private final SubjectsPanel subjectsPanel;
     private final SectionsPanel sectionsPanel;
+    private final GeneratePanel generatePanel;
+    private final SectionViewPanel sectionViewPanel;
+    private final TeacherViewPanel teacherViewPanel;
     private final ReportsPanel reportsPanel;
     private final JLabel saveStatusLabel = new JLabel("Data synced");
 
@@ -41,7 +44,7 @@ public class MainFrame extends JFrame {
         this.persistence = Objects.requireNonNull(persistence, "persistence must not be null");
 
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-        setSize(1260, 780);
+        setSize(1300, 800);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
@@ -55,7 +58,7 @@ public class MainFrame extends JFrame {
         JLabel title = new JLabel("Smart Timetable Generator");
         title.setFont(UiTheme.FONT_TITLE);
         title.setForeground(Color.WHITE);
-        JLabel subtitle = new JLabel("Conflict-Free Multi-Level Scheduler (High School, UG, PG) | Week A/B & Substitution Support");
+        JLabel subtitle = new JLabel("Conflict-Free Multi-Level Scheduler (High School, UG, PG) | Real-Time Schedule & Standard Tracking");
         subtitle.setFont(UiTheme.FONT_SMALL);
         subtitle.setForeground(new Color(200, 214, 235));
         titleBox.add(title, BorderLayout.NORTH);
@@ -80,22 +83,33 @@ public class MainFrame extends JFrame {
 
         Runnable onDataChanged = this::handleAnyDataChanged;
 
-        timetablePanel = new TimetableWorkspacePanel(dataStore, editor, onDataChanged);
         teachersPanel = new TeachersPanel(dataStore, onDataChanged);
         subjectsPanel = new SubjectsPanel(dataStore, onDataChanged);
         sectionsPanel = new SectionsPanel(dataStore, onDataChanged);
+        generatePanel = new GeneratePanel(dataStore, editor, onDataChanged);
+        sectionViewPanel = new SectionViewPanel(dataStore, editor, onDataChanged);
+        teacherViewPanel = new TeacherViewPanel(dataStore);
         reportsPanel = new ReportsPanel(dataStore);
 
         JTabbedPane tabs = new JTabbedPane();
         tabs.setFont(UiTheme.FONT_BOLD);
-        tabs.addTab("Timetable & Generator", timetablePanel);
         tabs.addTab("Teachers", teachersPanel);
         tabs.addTab("Subjects", subjectsPanel);
         tabs.addTab("Classes & Sections", sectionsPanel);
-        tabs.addTab("Reports & Analytics", reportsPanel);
+        tabs.addTab("Generate Timetable", generatePanel);
+        tabs.addTab("Section-wise", sectionViewPanel);
+        tabs.addTab("Teacher-wise", teacherViewPanel);
+        tabs.addTab("Reports", reportsPanel);
+
+        // Open on Generate Timetable tab so generation and status are immediately accessible
+        tabs.setSelectedIndex(3);
 
         tabs.addChangeListener(e -> {
-            if (tabs.getSelectedComponent() == reportsPanel) {
+            if (tabs.getSelectedComponent() == sectionViewPanel) {
+                sectionViewPanel.refreshGridOnly();
+            } else if (tabs.getSelectedComponent() == teacherViewPanel) {
+                teacherViewPanel.refreshGridAndSummary();
+            } else if (tabs.getSelectedComponent() == reportsPanel) {
                 reportsPanel.refresh();
             }
         });
@@ -117,7 +131,9 @@ public class MainFrame extends JFrame {
         teachersPanel.refresh();
         subjectsPanel.refresh();
         sectionsPanel.refresh();
-        timetablePanel.refresh();
+        generatePanel.refresh();
+        sectionViewPanel.refresh();
+        teacherViewPanel.refresh();
         reportsPanel.refresh();
         saveAllData(false);
     }
@@ -125,7 +141,7 @@ public class MainFrame extends JFrame {
     private void reloadSampleData() {
         int choice = JOptionPane.showConfirmDialog(this,
                 "Reset current data and load the built-in sample dataset\n"
-                        + "(8 teachers, 3 levels, 6 sections, 10 subjects)?",
+                        + "(10 teachers, 3 levels, 8 sections, 12 subjects)?",
                 "Load Sample Data", JOptionPane.YES_NO_OPTION);
         if (choice == JOptionPane.YES_OPTION) {
             SampleDataFactory.populateSampleData(dataStore);

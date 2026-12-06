@@ -54,9 +54,7 @@ public class ExportService {
                 }
                 out.print(escapeCsv(dayLabel));
                 for (int p = 0; p < periods; p++) {
-                    String cell = (grid != null && d < grid.length && p < grid[d].length && grid[d][p] != null)
-                            ? grid[d][p].getDisplayLabel()
-                            : "FREE";
+                    String cell = formatSectionExportCell(config, grid, d, p);
                     out.print("," + escapeCsv(cell));
                 }
                 out.println();
@@ -115,9 +113,7 @@ public class ExportService {
                     ? activeDays[d].getShortName() + " " + monday.plusDays(d).toString().substring(5)
                     : activeDays[d].getDisplayName();
             for (int p = 0; p < periods; p++) {
-                table[d + 1][p + 1] = (grid != null && d < grid.length && p < grid[d].length && grid[d][p] != null)
-                        ? grid[d][p].getDisplayLabel()
-                        : "FREE";
+                table[d + 1][p + 1] = formatSectionExportCell(config, grid, d, p);
             }
         }
         return renderAsciiTable(table);
@@ -213,7 +209,7 @@ public class ExportService {
                             sb.append("0.92 0.96 1.00 rg ").append(x).append(" ").append(y).append(" ")
                                     .append(periodColW).append(" ").append(rowH).append(" re f\n0 0 0 rg\n");
                         }
-                        String label = slot != null ? slot.getDisplayLabel() : "FREE";
+                        String label = formatSectionExportCell(config, grid, d, p);
                         drawPdfCell(sb, x, y, periodColW, rowH, label, false);
                     }
                 }
@@ -222,6 +218,21 @@ public class ExportService {
         }
 
         writeSimplePdf(file, pageStreams, 842, 595);
+    }
+
+    private static String formatSectionExportCell(TimetableConfig config, TimetableSlot[][] grid, int d, int p) {
+        TimetableSlot slot = (grid != null && d < grid.length && p < grid[d].length) ? grid[d][p] : null;
+        String timeRange = config.getSlotTimeRange(p);
+        if (slot == null) {
+            return "FREE";
+        }
+        if (slot.isBreakOrLunch()) {
+            return config.getSlotShortName(p) + " " + timeRange;
+        }
+        if (slot.isOccupiedTeachingSlot()) {
+            return slot.getDisplayLabel() + " [" + timeRange + "]";
+        }
+        return slot.getDisplayLabel();
     }
 
     private static void drawPdfCell(StringBuilder sb, double x, double y, double w, double h,

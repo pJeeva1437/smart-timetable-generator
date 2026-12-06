@@ -1,9 +1,13 @@
 {
   "workingDays": 6,
-  "periodsPerDay": 8,
+  "teachingPeriodsPerDay": 6,
+  "dayStartTime": "09:30",
+  "periodLengthMinutes": 60,
+  "breakAfterTeachingPeriod": 2,
+  "breakDurationMinutes": 20,
+  "lunchAfterTeachingPeriod": 4,
+  "lunchDurationMinutes": 40,
   "morningPeriodCutoff": 3,
-  "breakPeriodIndex": 2,
-  "lunchPeriodIndex": 5,
   "alternatingWeeksEnabled": false,
   "semesterStartDate": "2026-01-05"
 }

@@ -30,7 +30,7 @@ import java.util.Objects;
 
 /**
  * Class / Section Management Panel: CRUD for sections across HIGH_SCHOOL, UG, PG,
- * and mapping subjects to assigned teachers per section.
+ * including standard labels (e.g., "10th Std B") and subject-to-teacher assignments.
  */
 public class SectionsPanel extends JPanel {
     private final DataStore dataStore;
@@ -43,6 +43,7 @@ public class SectionsPanel extends JPanel {
     private final JTable assignTable;
 
     private final JTextField idField = new JTextField(12);
+    private final JTextField standardLabelField = new JTextField(18);
     private final JComboBox<SchoolLevel> levelCombo = new JComboBox<>(SchoolLevel.values());
     private final JTextField yearField = new JTextField("10", 6);
     private final JTextField secNameField = new JTextField("A", 6);
@@ -59,6 +60,7 @@ public class SectionsPanel extends JPanel {
         this.sectionTable = new JTable(sectionTableModel);
         this.assignTableModel = new AssignmentTableModel();
         this.assignTable = new JTable(assignTableModel);
+
         setLayout(new BorderLayout(10, 10));
         setBackground(UiTheme.BG_APP);
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -94,8 +96,9 @@ public class SectionsPanel extends JPanel {
 
         int row = 0;
         addRow(form, gc, row++, "Section ID (auto if blank):", idField);
+        addRow(form, gc, row++, "Standard / Class Label:", standardLabelField);
         addRow(form, gc, row++, "School Level:", levelCombo);
-        addRow(form, gc, row++, "Year / Grade:", yearField);
+        addRow(form, gc, row++, "Year / Std:", yearField);
         addRow(form, gc, row++, "Section (A/B/C):", secNameField);
 
         JPanel secBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
@@ -115,7 +118,6 @@ public class SectionsPanel extends JPanel {
         topRight.add(form, BorderLayout.CENTER);
         topRight.add(secBtns, BorderLayout.SOUTH);
 
-        // Subject-teacher assignment section
         UiTheme.styleTable(assignTable, 24);
         JPanel assignPanel = new JPanel(new BorderLayout(6, 6));
         assignPanel.setBackground(UiTheme.BG_CARD);
@@ -140,7 +142,7 @@ public class SectionsPanel extends JPanel {
         rightPanel.add(assignPanel, BorderLayout.CENTER);
 
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, leftPanel, rightPanel);
-        split.setResizeWeight(0.45);
+        split.setResizeWeight(0.46);
         add(split, BorderLayout.CENTER);
     }
 
@@ -179,6 +181,7 @@ public class SectionsPanel extends JPanel {
         }
         currentSection = dataStore.getSections().get(row);
         idField.setText(currentSection.getId());
+        standardLabelField.setText(currentSection.getStandardLabel());
         levelCombo.setSelectedItem(currentSection.getLevel());
         yearField.setText(String.valueOf(currentSection.getYear()));
         secNameField.setText(currentSection.getSectionName());
@@ -189,6 +192,7 @@ public class SectionsPanel extends JPanel {
         sectionTable.clearSelection();
         currentSection = null;
         idField.setText("");
+        standardLabelField.setText("");
         levelCombo.setSelectedIndex(0);
         yearField.setText("10");
         secNameField.setText("A");
@@ -214,18 +218,21 @@ public class SectionsPanel extends JPanel {
         if (id.isBlank()) {
             id = Section.buildDefaultId(level, year, secName);
         }
+        String stdLabel = standardLabelField.getText().trim();
 
         Section existing = dataStore.findSectionById(id);
-        Section sec = new Section(id, level, year, secName);
+        Section sec = new Section(id, level, year, secName, stdLabel);
         TimetableConfig cfg = dataStore.getConfig();
         sec.initEmptyGrids(cfg.getWorkingDays(), cfg.getPeriodsPerDay(),
                 cfg.getBreakPeriodIndex(), cfg.getLunchPeriodIndex());
         if (existing != null) {
             sec.setSubjectTeacherMap(existing.getSubjectTeacherMap());
+            sec.setSubjectPeriodsOverrideMap(existing.getSubjectPeriodsOverrideMap());
         }
         dataStore.addOrUpdateSection(sec);
         currentSection = sec;
         idField.setText(sec.getId());
+        standardLabelField.setText(sec.getStandardLabel());
         refresh();
         onDataChanged.run();
     }
@@ -235,7 +242,7 @@ public class SectionsPanel extends JPanel {
             return;
         }
         int choice = JOptionPane.showConfirmDialog(this,
-                "Delete section " + currentSection.getId() + "?", "Confirm Delete", JOptionPane.YES_NO_OPTION);
+                "Delete section " + currentSection.getDisplayName() + "?", "Confirm Delete", JOptionPane.YES_NO_OPTION);
         if (choice == JOptionPane.YES_OPTION) {
             dataStore.removeSection(currentSection.getId());
             clearForm();
@@ -291,7 +298,7 @@ public class SectionsPanel extends JPanel {
     }
 
     private class SectionTableModel extends AbstractTableModel {
-        private final String[] cols = {"Section ID", "Level", "Year", "Sec", "Subjects", "Weekly Hrs"};
+        private final String[] cols = {"Section ID", "Standard / Class", "Level", "Year", "Subjects", "Weekly Hrs"};
 
         @Override
         public int getRowCount() {
@@ -313,9 +320,9 @@ public class SectionsPanel extends JPanel {
             Section sec = dataStore.getSections().get(row);
             return switch (col) {
                 case 0 -> sec.getId();
-                case 1 -> sec.getLevel().getDisplayName();
-                case 2 -> sec.getYear();
-                case 3 -> sec.getSectionName();
+                case 1 -> sec.getStandardLabel();
+                case 2 -> sec.getLevel().getDisplayName();
+                case 3 -> sec.getYear();
                 case 4 -> sec.getSubjectCodeArray().length;
                 case 5 -> computeTotalHours(sec);
                 default -> "";
@@ -327,7 +334,7 @@ public class SectionsPanel extends JPanel {
             for (String code : sec.getSubjectCodeArray()) {
                 Subject s = dataStore.findSubjectByCode(code);
                 if (s != null) {
-                    sum += s.getPeriodsPerWeek();
+                    sum += sec.getRequiredPeriods(s);
                 }
             }
             return sum;
@@ -363,7 +370,7 @@ public class SectionsPanel extends JPanel {
                 case 0 -> code;
                 case 1 -> sub != null ? sub.getName() : "Unknown";
                 case 2 -> sub != null ? sub.getType().getDisplayName() : "-";
-                case 3 -> sub != null ? sub.getPeriodsPerWeek() : 0;
+                case 3 -> sub != null ? currentSection.getRequiredPeriods(sub) : 0;
                 case 4 -> t != null ? (t.getId() + " - " + t.getName()) : "(Unassigned)";
                 default -> "";
             };

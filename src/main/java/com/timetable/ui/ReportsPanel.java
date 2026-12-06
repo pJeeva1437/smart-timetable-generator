@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Reports Panel: Teacher Workload (total & average weekly periods via unboxing),
+ * Reports Panel: Teacher Workload (total periods/week, periods per standard, average),
  * Unassigned Subjects, and Utilization Summary.
  */
 public class ReportsPanel extends JPanel {
@@ -56,7 +56,7 @@ public class ReportsPanel extends JPanel {
         UiTheme.styleTable(workloadTable, 26);
         JPanel tableCard = new JPanel(new BorderLayout(6, 6));
         tableCard.setBackground(UiTheme.BG_CARD);
-        tableCard.setBorder(UiTheme.cardBorder("Teacher Workload Summary"));
+        tableCard.setBorder(UiTheme.cardBorder("Teacher Workload & Periods Per Standard"));
         tableCard.add(new JScrollPane(workloadTable), BorderLayout.CENTER);
 
         unassignedArea.setEditable(false);
@@ -67,7 +67,7 @@ public class ReportsPanel extends JPanel {
         unassignedCard.add(new JScrollPane(unassignedArea), BorderLayout.CENTER);
 
         JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, tableCard, unassignedCard);
-        split.setResizeWeight(0.62);
+        split.setResizeWeight(0.66);
 
         add(statsRow, BorderLayout.NORTH);
         add(split, BorderLayout.CENTER);
@@ -96,13 +96,13 @@ public class ReportsPanel extends JPanel {
 
     private static class WorkloadTableModel extends AbstractTableModel {
         private final String[] cols = {
-                "Teacher ID", "Name", "Department", "Week A Hrs", "Week B Hrs",
-                "Avg Hrs/Wk", "Peak Day / Max/Day"
+                "ID", "Teacher Name", "Department", "Total/Wk", "Week B",
+                "Avg/Wk", "Peak/Max Day", "Periods Per Standard"
         };
         private List<ReportGenerator.TeacherWorkloadRow> rows = new ArrayList<>();
 
         void setRows(List<ReportGenerator.TeacherWorkloadRow> rows) {
-            this.rows = rows;
+            this.rows = rows != null ? rows : new ArrayList<>();
             fireTableDataChanged();
         }
 
@@ -132,6 +132,7 @@ public class ReportsPanel extends JPanel {
                 case 4 -> row.weekBHours;
                 case 5 -> String.format("%.1f", row.averageWeeklyHours);
                 case 6 -> row.peakDailyHours + " / " + row.maxDailyAllowed;
+                case 7 -> row.standardBreakdown;
                 default -> "";
             };
         }

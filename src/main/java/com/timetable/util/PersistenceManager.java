@@ -23,6 +23,7 @@ import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -115,10 +116,14 @@ public class PersistenceManager {
     private void saveConfigJson(TimetableConfig cfg, File file) throws IOException {
         String json = "{\n"
                 + "  \"workingDays\": " + cfg.getWorkingDays() + ",\n"
-                + "  \"periodsPerDay\": " + cfg.getPeriodsPerDay() + ",\n"
+                + "  \"teachingPeriodsPerDay\": " + cfg.getTeachingPeriodsPerDay() + ",\n"
+                + "  \"dayStartTime\": \"" + cfg.getDayStartTime() + "\",\n"
+                + "  \"periodLengthMinutes\": " + cfg.getPeriodLengthMinutes() + ",\n"
+                + "  \"breakAfterTeachingPeriod\": " + cfg.getBreakAfterTeachingPeriod() + ",\n"
+                + "  \"breakDurationMinutes\": " + cfg.getBreakDurationMinutes() + ",\n"
+                + "  \"lunchAfterTeachingPeriod\": " + cfg.getLunchAfterTeachingPeriod() + ",\n"
+                + "  \"lunchDurationMinutes\": " + cfg.getLunchDurationMinutes() + ",\n"
                 + "  \"morningPeriodCutoff\": " + cfg.getMorningPeriodCutoff() + ",\n"
-                + "  \"breakPeriodIndex\": " + cfg.getBreakPeriodIndex() + ",\n"
-                + "  \"lunchPeriodIndex\": " + cfg.getLunchPeriodIndex() + ",\n"
                 + "  \"alternatingWeeksEnabled\": " + cfg.isAlternatingWeeksEnabled() + ",\n"
                 + "  \"semesterStartDate\": \"" + cfg.getSemesterStartDate() + "\"\n"
                 + "}\n";
@@ -130,10 +135,18 @@ public class PersistenceManager {
         TimetableConfig cfg = new TimetableConfig();
         // OOP CONCEPT: Wrapper class Integer.parseInt parsing configuration numbers
         cfg.setWorkingDays(extractJsonInt(content, "workingDays", 6));
-        cfg.setPeriodsPerDay(extractJsonInt(content, "periodsPerDay", 8));
+        cfg.setTeachingPeriodsPerDay(extractJsonInt(content, "teachingPeriodsPerDay", 6));
+        try {
+            cfg.setDayStartTime(LocalTime.parse(extractJsonString(content, "dayStartTime", "09:30")));
+        } catch (Exception ignored) {
+            cfg.setDayStartTime(LocalTime.of(9, 30));
+        }
+        cfg.setPeriodLengthMinutes(extractJsonInt(content, "periodLengthMinutes", 60));
+        cfg.setBreakAfterTeachingPeriod(extractJsonInt(content, "breakAfterTeachingPeriod", 2));
+        cfg.setBreakDurationMinutes(extractJsonInt(content, "breakDurationMinutes", 20));
+        cfg.setLunchAfterTeachingPeriod(extractJsonInt(content, "lunchAfterTeachingPeriod", 4));
+        cfg.setLunchDurationMinutes(extractJsonInt(content, "lunchDurationMinutes", 40));
         cfg.setMorningPeriodCutoff(extractJsonInt(content, "morningPeriodCutoff", 3));
-        cfg.setBreakPeriodIndex(extractJsonInt(content, "breakPeriodIndex", 2));
-        cfg.setLunchPeriodIndex(extractJsonInt(content, "lunchPeriodIndex", 5));
         cfg.setAlternatingWeeksEnabled(extractJsonBoolean(content, "alternatingWeeksEnabled", false));
         String dateStr = extractJsonString(content, "semesterStartDate", "2026-01-05");
         try {
@@ -268,7 +281,7 @@ public class PersistenceManager {
 
     private void saveSections(DataStore store, File file) throws IOException {
         try (PrintWriter out = new PrintWriter(new FileWriter(file, StandardCharsets.UTF_8))) {
-            out.println("id,level,year,sectionName,assignments");
+            out.println("id,level,year,sectionName,standardLabel,assignments,periodOverrides");
             for (Section sec : store.getSectionsArray()) {
                 StringBuilder assign = new StringBuilder();
                 for (Map.Entry<String, String> entry : sec.getSubjectTeacherMap().entrySet()) {
@@ -277,8 +290,16 @@ public class PersistenceManager {
                     }
                     assign.append(entry.getKey()).append("=").append(entry.getValue());
                 }
+                StringBuilder overrides = new StringBuilder();
+                for (Map.Entry<String, Integer> entry : sec.getSubjectPeriodsOverrideMap().entrySet()) {
+                    if (!overrides.isEmpty()) {
+                        overrides.append(";");
+                    }
+                    overrides.append(entry.getKey()).append("=").append(entry.getValue());
+                }
                 out.println(csv(sec.getId()) + "," + csv(sec.getLevel().name()) + "," + sec.getYear()
-                        + "," + csv(sec.getSectionName()) + "," + csv(assign.toString()));
+                        + "," + csv(sec.getSectionName()) + "," + csv(sec.getStandardLabel())
+                        + "," + csv(assign.toString()) + "," + csv(overrides.toString()));
             }
         }
     }
@@ -286,7 +307,8 @@ public class PersistenceManager {
     private List<Section> loadSections(File file, TimetableConfig config) throws IOException {
         List<Section> list = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(file, StandardCharsets.UTF_8))) {
-            br.readLine(); // header
+            String header = br.readLine(); // header
+            boolean hasStdCol = header != null && header.contains("standardLabel");
             String line;
             while ((line = br.readLine()) != null) {
                 if (line.isBlank()) {
@@ -300,18 +322,31 @@ public class PersistenceManager {
                 SchoolLevel level = SchoolLevel.fromString(cols.get(1));
                 int year = Integer.parseInt(cols.get(2).trim());
                 String secName = cols.get(3);
-                Section sec = new Section(id, level, year, secName);
+                String stdLabel = (hasStdCol && cols.size() > 4) ? cols.get(4) : "";
+                Section sec = new Section(id, level, year, secName, stdLabel);
                 sec.initEmptyGrids(config.getWorkingDays(), config.getPeriodsPerDay(),
                         config.getBreakPeriodIndex(), config.getLunchPeriodIndex());
-                if (cols.size() > 4 && !cols.get(4).isBlank()) {
+                int assignIdx = hasStdCol ? 5 : 4;
+                if (cols.size() > assignIdx && !cols.get(assignIdx).isBlank()) {
                     Map<String, String> map = new LinkedHashMap<>();
-                    for (String pair : cols.get(4).split(";")) {
+                    for (String pair : cols.get(assignIdx).split(";")) {
                         String[] kv = pair.split("=", -1);
                         if (kv.length >= 1 && !kv[0].isBlank()) {
                             map.put(kv[0].trim(), kv.length > 1 ? kv[1].trim() : "");
                         }
                     }
                     sec.setSubjectTeacherMap(map);
+                }
+                int ovIdx = hasStdCol ? 6 : -1;
+                if (ovIdx > 0 && cols.size() > ovIdx && !cols.get(ovIdx).isBlank()) {
+                    Map<String, Integer> ovMap = new LinkedHashMap<>();
+                    for (String pair : cols.get(ovIdx).split(";")) {
+                        String[] kv = pair.split("=", -1);
+                        if (kv.length == 2 && !kv[0].isBlank()) {
+                            ovMap.put(kv[0].trim(), Integer.parseInt(kv[1].trim()));
+                        }
+                    }
+                    sec.setSubjectPeriodsOverrideMap(ovMap);
                 }
                 list.add(sec);
             }

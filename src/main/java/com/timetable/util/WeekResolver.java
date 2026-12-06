@@ -4,6 +4,7 @@ import com.timetable.model.DataStore;
 import com.timetable.model.Day;
 import com.timetable.model.Holiday;
 import com.timetable.model.Section;
+import com.timetable.model.Subject;
 import com.timetable.model.SubstitutionOverride;
 import com.timetable.model.Teacher;
 import com.timetable.model.TimetableConfig;
@@ -16,15 +17,36 @@ import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Resolves effective timetables for any chosen calendar week:
  * - Repeating standard weekly schedule OR alternating Week A / Week B
  * - Date-based Holidays (non-destructive overlay)
  * - One-week Substitution Overrides (non-destructive overlay)
- * - Teacher-wise schedule matrix & Free-slot lookup for substitutions
+ * - Teacher-wise schedule matrix showing Standard & Section + Subject + Time
+ * - Teacher Standard/Section assignment summary & Free-slot lookup
  */
 public class WeekResolver {
+    public static class TeacherStandardSummaryRow {
+        public final String standardLabel;
+        public final String sectionId;
+        public final String levelName;
+        public final String subjectCode;
+        public final String subjectName;
+        public final int periodsPerWeek;
+
+        public TeacherStandardSummaryRow(String standardLabel, String sectionId, String levelName,
+                                         String subjectCode, String subjectName, int periodsPerWeek) {
+            this.standardLabel = standardLabel;
+            this.sectionId = sectionId;
+            this.levelName = levelName;
+            this.subjectCode = subjectCode;
+            this.subjectName = subjectName;
+            this.periodsPerWeek = periodsPerWeek;
+        }
+    }
+
     private WeekResolver() {
     }
 
@@ -45,10 +67,6 @@ public class WeekResolver {
         return (Math.floorMod(weeksBetween, 2L) == 0L) ? WeekParity.WEEK_A : WeekParity.WEEK_B;
     }
 
-    /**
-     * Returns a deep-copied 2D TimetableSlot[][] for a section for a specific calendar week,
-     * applying Holidays and one-week SubstitutionOverrides without modifying the base grids.
-     */
     public static TimetableSlot[][] resolveSectionWeekGrid(DataStore store, Section section, LocalDate weekDate) {
         TimetableConfig config = store.getConfig();
         LocalDate monday = normalizeToMonday(weekDate);
@@ -93,8 +111,8 @@ public class WeekResolver {
     }
 
     /**
-     * Builds a 2D String[][] teacher schedule across ALL sections/levels for either
-     * a specific calendar week (if weekDate != null) or a base WeekParity.
+     * Builds a 2D String[][] teacher schedule across ALL standards/sections.
+     * Occupied cells contain: "<StandardLabel> - <SubjectName>[Lab] | <HH:mm-HH:mm>".
      */
     public static String[][] buildTeacherScheduleGrid(DataStore store, Teacher teacher,
                                                       WeekParity baseParity, LocalDate weekDate) {
@@ -102,18 +120,20 @@ public class WeekResolver {
         int days = config.getWorkingDays();
         int periods = config.getPeriodsPerDay();
         String[][] grid = new String[days][periods];
-        Day[] activeDays = Day.activeDays(days);
         LocalDate monday = weekDate != null ? normalizeToMonday(weekDate) : null;
 
         for (int d = 0; d < days; d++) {
             Holiday holiday = monday != null ? findHoliday(store, monday.plusDays(d)) : null;
             for (int p = 0; p < periods; p++) {
-                if (config.isBreakOrLunch(p)) {
-                    grid[d][p] = (p == config.getLunchPeriodIndex()) ? "LUNCH" : "BREAK";
+                String timeRange = config.getSlotTimeRange(p);
+                if (config.isLunchSlot(p)) {
+                    grid[d][p] = "LUNCH " + timeRange;
+                } else if (config.isBreakSlot(p)) {
+                    grid[d][p] = "BREAK " + timeRange;
                 } else if (holiday != null) {
                     grid[d][p] = "HOLIDAY (" + holiday.getDescription() + ")";
                 } else if (teacher.isUnavailable(d, p)) {
-                    grid[d][p] = "UNAVAILABLE";
+                    grid[d][p] = "UNAVAILABLE (" + timeRange + ")";
                 } else {
                     grid[d][p] = "FREE";
                 }
@@ -134,7 +154,10 @@ public class WeekResolver {
                             && teacher.getId().equalsIgnoreCase(slot.getTeacherId())) {
                         String labTag = slot.getLabPart() > 0 ? " [Lab " + slot.getLabPart() + "/2]" : "";
                         String subTag = slot.isSubstituted() ? "[SUB] " : "";
-                        grid[d][p] = subTag + sec.getId() + " | " + slot.getSubjectCode() + labTag;
+                        String subjName = (slot.getSubjectName() != null && !slot.getSubjectName().isBlank())
+                                ? slot.getSubjectName() : slot.getSubjectCode();
+                        grid[d][p] = subTag + sec.getStandardLabel() + " - " + subjName + labTag
+                                + " | " + config.getSlotTimeRange(p);
                     }
                 }
             }
@@ -143,9 +166,34 @@ public class WeekResolver {
     }
 
     /**
-     * Returns all teachers who are FREE (not teaching, not unavailable, and under maxPeriodsPerDay)
-     * at the given (dayIdx, periodIdx).
+     * Returns summary rows of every (Standard/Section -> Subject, Periods/Week) handled by a teacher.
      */
+    public static List<TeacherStandardSummaryRow> buildTeacherSummary(DataStore store, Teacher teacher) {
+        List<TeacherStandardSummaryRow> rows = new ArrayList<>();
+        if (teacher == null) {
+            return rows;
+        }
+        for (Section sec : store.getSectionsArray()) {
+            for (Map.Entry<String, String> entry : sec.getSubjectTeacherMap().entrySet()) {
+                if (teacher.getId().equalsIgnoreCase(entry.getValue())) {
+                    String code = entry.getKey();
+                    Subject sub = store.findSubjectByCode(code);
+                    String subName = sub != null ? sub.getName() : code;
+                    int periods = sub != null ? sec.getRequiredPeriods(sub) : 0;
+                    rows.add(new TeacherStandardSummaryRow(
+                            sec.getStandardLabel(),
+                            sec.getId(),
+                            sec.getLevel().getDisplayName(),
+                            code,
+                            subName,
+                            periods
+                    ));
+                }
+            }
+        }
+        return rows;
+    }
+
     public static List<Teacher> findFreeTeachers(DataStore store, WeekParity baseParity, LocalDate weekDate,
                                                  int dayIdx, int periodIdx) {
         TimetableConfig config = store.getConfig();

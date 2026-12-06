@@ -15,8 +15,8 @@ import java.util.Map;
 
 /**
  * OOP CONCEPT: Wrapper classes, Autoboxing & Unboxing.
- * Uses Map<String, Integer> for teacher weekly hours and computes total/average workload
- * using Integer wrapper unboxing, along with unassigned-subject and utilization summaries.
+ * Uses Map<String, Integer> for teacher weekly hours and periods-per-standard,
+ * computing totals and averages using Integer unboxing.
  */
 public class ReportGenerator {
     public static class TeacherWorkloadRow {
@@ -28,10 +28,13 @@ public class ReportGenerator {
         public final double averageWeeklyHours;
         public final int maxDailyAllowed;
         public final int peakDailyHours;
+        public final Map<String, Integer> periodsPerStandard;
+        public final String standardBreakdown;
 
         public TeacherWorkloadRow(String teacherId, String teacherName, String department,
                                   int weekAHours, int weekBHours, double averageWeeklyHours,
-                                  int maxDailyAllowed, int peakDailyHours) {
+                                  int maxDailyAllowed, int peakDailyHours,
+                                  Map<String, Integer> periodsPerStandard, String standardBreakdown) {
             this.teacherId = teacherId;
             this.teacherName = teacherName;
             this.department = department;
@@ -40,6 +43,8 @@ public class ReportGenerator {
             this.averageWeeklyHours = averageWeeklyHours;
             this.maxDailyAllowed = maxDailyAllowed;
             this.peakDailyHours = peakDailyHours;
+            this.periodsPerStandard = periodsPerStandard;
+            this.standardBreakdown = standardBreakdown;
         }
     }
 
@@ -63,15 +68,16 @@ public class ReportGenerator {
         int periods = config.getPeriodsPerDay();
         boolean alt = config.isAlternatingWeeksEnabled();
 
-        // Count Week A and Week B hours using Map<String, Integer> (autoboxing)
         Map<String, Integer> weekAMap = new LinkedHashMap<>();
         Map<String, Integer> weekBMap = new LinkedHashMap<>();
         Map<String, Integer> peakDayMap = new LinkedHashMap<>();
+        Map<String, Map<String, Integer>> teacherStandardMap = new LinkedHashMap<>();
 
         for (Teacher t : store.getTeachersArray()) {
-            weekAMap.put(t.getId(), 0); // autoboxing int -> Integer
+            weekAMap.put(t.getId(), 0);
             weekBMap.put(t.getId(), 0);
             peakDayMap.put(t.getId(), 0);
+            teacherStandardMap.put(t.getId(), new LinkedHashMap<>());
         }
 
         int totalOccupiedA = 0;
@@ -94,10 +100,12 @@ public class ReportGenerator {
                         if (slotA != null && slotA.isOccupiedTeachingSlot()) {
                             totalOccupiedA++;
                             String tid = slotA.getTeacherId();
-                            // Autoboxing + unboxing when updating Map<String, Integer>
                             int prev = weekAMap.getOrDefault(tid, 0);
                             weekAMap.put(tid, prev + 1);
                             dayCountsA.put(tid, dayCountsA.getOrDefault(tid, 0) + 1);
+
+                            Map<String, Integer> perStd = teacherStandardMap.computeIfAbsent(tid, k -> new LinkedHashMap<>());
+                            perStd.put(sec.getStandardLabel(), perStd.getOrDefault(sec.getStandardLabel(), 0) + 1);
                         }
                     }
                     if (gridB != null && d < gridB.length && p < gridB[d].length) {
@@ -111,36 +119,32 @@ public class ReportGenerator {
                     }
                 }
                 for (Map.Entry<String, Integer> e : dayCountsA.entrySet()) {
-                    int peak = Math.max(peakDayMap.getOrDefault(e.getKey(), 0), e.getValue());
-                    peakDayMap.put(e.getKey(), peak);
+                    peakDayMap.put(e.getKey(), Math.max(peakDayMap.getOrDefault(e.getKey(), 0), e.getValue()));
                 }
                 for (Map.Entry<String, Integer> e : dayCountsB.entrySet()) {
-                    int peak = Math.max(peakDayMap.getOrDefault(e.getKey(), 0), e.getValue());
-                    peakDayMap.put(e.getKey(), peak);
+                    peakDayMap.put(e.getKey(), Math.max(peakDayMap.getOrDefault(e.getKey(), 0), e.getValue()));
                 }
             }
 
-            // Check unassigned or partially placed subjects per section
             for (Map.Entry<String, String> assign : sec.getSubjectTeacherMap().entrySet()) {
                 String subCode = assign.getKey();
                 String tId = assign.getValue();
                 Subject sub = store.findSubjectByCode(subCode);
                 if (tId == null || tId.isBlank()) {
-                    report.unassignedItems.add(sec.getId() + " -> " + subCode + ": No teacher assigned.");
+                    report.unassignedItems.add(sec.getDisplayName() + " -> " + subCode + ": No teacher assigned.");
                     continue;
                 }
                 if (sub != null) {
-                    int required = sub.getPeriodsPerWeek();
+                    int required = sec.getRequiredPeriods(sub);
                     int placed = countSubjectOccurrences(sec, sub, alt);
                     if (placed < required) {
-                        report.unassignedItems.add(sec.getId() + " -> " + subCode + " (" + sub.getName()
+                        report.unassignedItems.add(sec.getDisplayName() + " -> " + subCode + " (" + sub.getName()
                                 + "): Placed " + placed + " of " + required + " required periods.");
                     }
                 }
             }
         }
 
-        // Also check catalog subjects not assigned to any section
         for (Subject sub : store.getSubjectsArray()) {
             boolean used = false;
             for (Section sec : store.getSectionsArray()) {
@@ -155,26 +159,36 @@ public class ReportGenerator {
             }
         }
 
-        // Compute total & average via explicit Integer unboxing
         int totalHoursSum = 0;
         int totalTeacherMaxCap = 0;
         for (Teacher t : store.getTeachersArray()) {
             Integer wAObj = weekAMap.getOrDefault(t.getId(), 0);
             Integer wBObj = weekBMap.getOrDefault(t.getId(), 0);
-            int wA = wAObj.intValue(); // explicit unboxing
-            int wB = wBObj.intValue(); // explicit unboxing
+            int wA = wAObj.intValue();
+            int wB = wBObj.intValue();
             double avg = alt ? (wA + wB) / 2.0 : (double) wA;
-            int roundedAvg = (int) Math.round(avg);
 
-            report.teacherHoursMap.put(t.getId(), roundedAvg);
-            totalHoursSum += wA; // unboxing from wAObj
+            report.teacherHoursMap.put(t.getId(), (int) Math.round(avg));
+            totalHoursSum += wA;
 
             int peak = peakDayMap.getOrDefault(t.getId(), 0);
             totalTeacherMaxCap += t.getMaxPeriodsPerDay() * days;
 
+            Map<String, Integer> perStd = teacherStandardMap.getOrDefault(t.getId(), new LinkedHashMap<>());
+            StringBuilder breakdown = new StringBuilder();
+            for (Map.Entry<String, Integer> e : perStd.entrySet()) {
+                if (!breakdown.isEmpty()) {
+                    breakdown.append(", ");
+                }
+                breakdown.append(e.getKey()).append(": ").append(e.getValue().intValue());
+            }
+            if (breakdown.isEmpty()) {
+                breakdown.append("-");
+            }
+
             report.workloadRows.add(new TeacherWorkloadRow(
                     t.getId(), t.getName(), t.getDepartment().getDisplayName(),
-                    wA, wB, avg, t.getMaxPeriodsPerDay(), peak
+                    wA, wB, avg, t.getMaxPeriodsPerDay(), peak, perStd, breakdown.toString()
             ));
         }
 

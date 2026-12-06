@@ -25,13 +25,15 @@ C:\Users\vpm01\Timetable\src\main\java\com\timetable\scheduler\ConstraintSchedul
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\scheduler\GenerationResult.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\scheduler\GenerationThread.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\scheduler\TimetableEditor.java
+C:\Users\vpm01\Timetable\src\main\java\com\timetable\ui\GeneratePanel.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\ui\Main.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\ui\MainFrame.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\ui\ReportsPanel.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\ui\SectionsPanel.java
+C:\Users\vpm01\Timetable\src\main\java\com\timetable\ui\SectionViewPanel.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\ui\SubjectsPanel.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\ui\TeachersPanel.java
-C:\Users\vpm01\Timetable\src\main\java\com\timetable\ui\TimetableWorkspacePanel.java
+C:\Users\vpm01\Timetable\src\main\java\com\timetable\ui\TeacherViewPanel.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\ui\UiTheme.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\util\ExportService.java
 C:\Users\vpm01\Timetable\src\main\java\com\timetable\util\PersistenceManager.java

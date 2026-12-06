@@ -104,7 +104,9 @@ public class TimetableSlot implements Schedulable {
         }
         String labSuffix = labPart > 0 ? " [Lab " + labPart + "/2]" : "";
         String subPrefix = substituted ? "[SUB] " : "";
-        return subPrefix + subjectCode + labSuffix + " (" + teacherId + ")";
+        String subjLabel = (subjectName != null && !subjectName.isBlank()) ? subjectName : subjectCode;
+        String teacherLabel = (teacherName != null && !teacherName.isBlank()) ? teacherName : teacherId;
+        return subPrefix + subjLabel + labSuffix + " (" + teacherLabel + ")";
     }
 
     @Override

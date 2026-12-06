@@ -8,16 +8,19 @@ import java.util.Map;
 /**
  * OOP CONCEPT: Class with 2D arrays (TimetableSlot[][] and String[][]),
  * Map<String, String> subject-to-teacher assignments, and ArrayList + String[] storage.
- * Represents an academic class/section (e.g. HIGH_SCHOOL Year 10 Section A).
+ * Represents an academic class/section with a human-readable standardLabel (e.g., "10th Std B").
  */
 public class Section {
     private String id;
     private SchoolLevel level;
     private int year;
     private String sectionName;
+    private String standardLabel;
 
     // Maps Subject Code -> Assigned Teacher ID ("" if unassigned)
     private LinkedHashMap<String, String> subjectTeacherMap;
+    // Optional per-section weekly periods override per subject code
+    private LinkedHashMap<String, Integer> subjectPeriodsOverride;
 
     // OOP CONCEPT: Dual storage as ArrayList and String[]
     private ArrayList<String> subjectCodeList;
@@ -28,15 +31,24 @@ public class Section {
     private TimetableSlot[][] weekBGrid;
 
     public Section(String id, SchoolLevel level, int year, String sectionName) {
+        this(id, level, year, sectionName, buildDefaultStandardLabel(level, year, sectionName));
+    }
+
+    public Section(String id, SchoolLevel level, int year, String sectionName, String standardLabel) {
         this.level = level != null ? level : SchoolLevel.HIGH_SCHOOL;
         this.year = Math.max(1, year);
         this.sectionName = sectionName != null && !sectionName.isBlank()
                 ? sectionName.trim().toUpperCase() : "A";
-        this.id = (id != null && !id.isBlank()) ? id.trim().toUpperCase() : buildDefaultId(this.level, this.year, this.sectionName);
+        this.id = (id != null && !id.isBlank()) ? id.trim().toUpperCase()
+                : buildDefaultId(this.level, this.year, this.sectionName);
+        this.standardLabel = (standardLabel != null && !standardLabel.isBlank())
+                ? standardLabel.trim()
+                : buildDefaultStandardLabel(this.level, this.year, this.sectionName);
         this.subjectTeacherMap = new LinkedHashMap<>();
+        this.subjectPeriodsOverride = new LinkedHashMap<>();
         this.subjectCodeList = new ArrayList<>();
         this.subjectCodeArray = new String[0];
-        initEmptyGrids(6, 8, -1, -1);
+        initEmptyGrids(6, 8, 2, 5);
     }
 
     public static String buildDefaultId(SchoolLevel level, int year, String sectionName) {
@@ -46,6 +58,22 @@ public class Section {
             case PG -> "PG";
         };
         return prefix + "-" + year + "-" + sectionName.trim().toUpperCase();
+    }
+
+    public static String buildDefaultStandardLabel(SchoolLevel level, int year, String sectionName) {
+        SchoolLevel lvl = level != null ? level : SchoolLevel.HIGH_SCHOOL;
+        String sec = (sectionName != null && !sectionName.isBlank()) ? sectionName.trim().toUpperCase() : "A";
+        String ord = switch (year) {
+            case 1 -> "1st";
+            case 2 -> "2nd";
+            case 3 -> "3rd";
+            default -> year + "th";
+        };
+        return switch (lvl) {
+            case HIGH_SCHOOL -> ord + " Std " + sec;
+            case UG -> "UG " + ord + " Year " + sec;
+            case PG -> "PG " + ord + " Year " + sec;
+        };
     }
 
     public final void initEmptyGrids(int days, int periods, int breakPeriodIndex, int lunchPeriodIndex) {
@@ -79,16 +107,68 @@ public class Section {
         syncSubjectCollections();
     }
 
+    public void assignSubject(String subjectCode, String teacherId, int periodsPerWeekOverride) {
+        assignSubject(subjectCode, teacherId);
+        if (subjectCode != null && !subjectCode.isBlank() && periodsPerWeekOverride > 0) {
+            subjectPeriodsOverride.put(subjectCode.trim().toUpperCase(), periodsPerWeekOverride);
+        }
+    }
+
+    public void setSubjectPeriodsOverride(String subjectCode, int periodsPerWeek) {
+        if (subjectCode == null || subjectCode.isBlank()) {
+            return;
+        }
+        String code = subjectCode.trim().toUpperCase();
+        if (periodsPerWeek > 0) {
+            subjectPeriodsOverride.put(code, periodsPerWeek);
+        } else {
+            subjectPeriodsOverride.remove(code);
+        }
+    }
+
+    public Integer getSubjectPeriodsOverride(String subjectCode) {
+        if (subjectCode == null) {
+            return null;
+        }
+        return subjectPeriodsOverride.get(subjectCode.trim().toUpperCase());
+    }
+
+    public Map<String, Integer> getSubjectPeriodsOverrideMap() {
+        return new LinkedHashMap<>(subjectPeriodsOverride);
+    }
+
+    public void setSubjectPeriodsOverrideMap(Map<String, Integer> overrides) {
+        subjectPeriodsOverride.clear();
+        if (overrides != null) {
+            for (Map.Entry<String, Integer> e : overrides.entrySet()) {
+                if (e.getKey() != null && e.getValue() != null && e.getValue() > 0) {
+                    subjectPeriodsOverride.put(e.getKey().trim().toUpperCase(), e.getValue());
+                }
+            }
+        }
+    }
+
+    public int getRequiredPeriods(Subject subject) {
+        if (subject == null) {
+            return 0;
+        }
+        Integer ov = subjectPeriodsOverride.get(subject.getCode().toUpperCase());
+        return (ov != null && ov > 0) ? ov : subject.getPeriodsPerWeek();
+    }
+
     public void removeSubject(String subjectCode) {
         if (subjectCode == null) {
             return;
         }
-        subjectTeacherMap.remove(subjectCode.trim().toUpperCase());
+        String code = subjectCode.trim().toUpperCase();
+        subjectTeacherMap.remove(code);
+        subjectPeriodsOverride.remove(code);
         syncSubjectCollections();
     }
 
     public void clearSubjects() {
         subjectTeacherMap.clear();
+        subjectPeriodsOverride.clear();
         syncSubjectCollections();
     }
 
@@ -160,6 +240,16 @@ public class Section {
         this.sectionName = sectionName != null ? sectionName.trim().toUpperCase() : "A";
     }
 
+    public String getStandardLabel() {
+        return standardLabel;
+    }
+
+    public void setStandardLabel(String standardLabel) {
+        this.standardLabel = (standardLabel != null && !standardLabel.isBlank())
+                ? standardLabel.trim()
+                : buildDefaultStandardLabel(level, year, sectionName);
+    }
+
     public Map<String, String> getSubjectTeacherMap() {
         return new LinkedHashMap<>(subjectTeacherMap);
     }
@@ -203,11 +293,11 @@ public class Section {
     }
 
     public String getDisplayName() {
-        return level.getDisplayName() + " - Year " + year + " - Sec " + sectionName + " (" + id + ")";
+        return standardLabel + " (" + id + ")";
     }
 
     @Override
     public String toString() {
-        return id + " (" + level.name() + " Y" + year + " " + sectionName + ")";
+        return standardLabel + " (" + id + ")";
     }
 }
