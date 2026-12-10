@@ -1,118 +1,118 @@
 classId,dayIndex,periodIndex,slotKind,subjectCode,subjectName,subjectType,teacherId,teacherName,labPart
-HS-8-A,0,0,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
-HS-8-A,0,1,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
+HS-8-A,0,0,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
+HS-8-A,0,1,FREE,,,,,,0
 HS-8-A,0,2,BREAK,,BREAK,,,,0
-HS-8-A,0,3,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
-HS-8-A,0,4,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
+HS-8-A,0,3,FREE,,,,,,0
+HS-8-A,0,4,FREE,,,,,,0
 HS-8-A,0,5,LUNCH,,LUNCH,,,,0
 HS-8-A,0,6,FREE,,,,,,0
 HS-8-A,0,7,FREE,,,,,,0
-HS-8-A,1,0,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
-HS-8-A,1,1,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
+HS-8-A,1,0,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
+HS-8-A,1,1,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
 HS-8-A,1,2,BREAK,,BREAK,,,,0
-HS-8-A,1,3,FREE,,,,,,0
-HS-8-A,1,4,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
+HS-8-A,1,3,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
+HS-8-A,1,4,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
 HS-8-A,1,5,LUNCH,,LUNCH,,,,0
-HS-8-A,1,6,REGULAR,SCL105,Science Lab,LAB,T04,Mrs. Priya Menon,1
-HS-8-A,1,7,REGULAR,SCL105,Science Lab,LAB,T04,Mrs. Priya Menon,2
-HS-8-A,2,0,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
-HS-8-A,2,1,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
+HS-8-A,1,6,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
+HS-8-A,1,7,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
+HS-8-A,2,0,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
+HS-8-A,2,1,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
 HS-8-A,2,2,BREAK,,BREAK,,,,0
-HS-8-A,2,3,FREE,,,,,,0
-HS-8-A,2,4,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
+HS-8-A,2,3,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
+HS-8-A,2,4,FREE,,,,,,0
 HS-8-A,2,5,LUNCH,,LUNCH,,,,0
-HS-8-A,2,6,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
+HS-8-A,2,6,FREE,,,,,,0
 HS-8-A,2,7,FREE,,,,,,0
-HS-8-A,3,0,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
-HS-8-A,3,1,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
+HS-8-A,3,0,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
+HS-8-A,3,1,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
 HS-8-A,3,2,BREAK,,BREAK,,,,0
-HS-8-A,3,3,FREE,,,,,,0
-HS-8-A,3,4,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
+HS-8-A,3,3,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
+HS-8-A,3,4,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
 HS-8-A,3,5,LUNCH,,LUNCH,,,,0
 HS-8-A,3,6,FREE,,,,,,0
-HS-8-A,3,7,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
+HS-8-A,3,7,FREE,,,,,,0
 HS-8-A,4,0,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
-HS-8-A,4,1,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
+HS-8-A,4,1,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
 HS-8-A,4,2,BREAK,,BREAK,,,,0
-HS-8-A,4,3,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
-HS-8-A,4,4,FREE,,,,,,0
+HS-8-A,4,3,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
+HS-8-A,4,4,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
 HS-8-A,4,5,LUNCH,,LUNCH,,,,0
-HS-8-A,4,6,FREE,,,,,,0
-HS-8-A,4,7,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
-HS-8-A,5,0,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
-HS-8-A,5,1,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
+HS-8-A,4,6,REGULAR,SCL105,Science Lab,LAB,T04,Mrs. Priya Menon,1
+HS-8-A,4,7,REGULAR,SCL105,Science Lab,LAB,T04,Mrs. Priya Menon,2
+HS-8-A,5,0,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
+HS-8-A,5,1,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
 HS-8-A,5,2,BREAK,,BREAK,,,,0
-HS-8-A,5,3,FREE,,,,,,0
-HS-8-A,5,4,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
+HS-8-A,5,3,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
+HS-8-A,5,4,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
 HS-8-A,5,5,LUNCH,,LUNCH,,,,0
 HS-8-A,5,6,FREE,,,,,,0
 HS-8-A,5,7,FREE,,,,,,0
 HS-9-A,0,0,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
 HS-9-A,0,1,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
 HS-9-A,0,2,BREAK,,BREAK,,,,0
-HS-9-A,0,3,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
-HS-9-A,0,4,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
+HS-9-A,0,3,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
+HS-9-A,0,4,FREE,,,,,,0
 HS-9-A,0,5,LUNCH,,LUNCH,,,,0
-HS-9-A,0,6,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
+HS-9-A,0,6,FREE,,,,,,0
 HS-9-A,0,7,FREE,,,,,,0
-HS-9-A,1,0,FREE,,,,,,0
-HS-9-A,1,1,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
+HS-9-A,1,0,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
+HS-9-A,1,1,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
 HS-9-A,1,2,BREAK,,BREAK,,,,0
-HS-9-A,1,3,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
-HS-9-A,1,4,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
+HS-9-A,1,3,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
+HS-9-A,1,4,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
 HS-9-A,1,5,LUNCH,,LUNCH,,,,0
 HS-9-A,1,6,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
 HS-9-A,1,7,FREE,,,,,,0
-HS-9-A,2,0,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
-HS-9-A,2,1,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
+HS-9-A,2,0,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
+HS-9-A,2,1,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
 HS-9-A,2,2,BREAK,,BREAK,,,,0
-HS-9-A,2,3,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
-HS-9-A,2,4,FREE,,,,,,0
+HS-9-A,2,3,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
+HS-9-A,2,4,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
 HS-9-A,2,5,LUNCH,,LUNCH,,,,0
 HS-9-A,2,6,FREE,,,,,,0
-HS-9-A,2,7,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
-HS-9-A,3,0,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
-HS-9-A,3,1,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
+HS-9-A,2,7,FREE,,,,,,0
+HS-9-A,3,0,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
+HS-9-A,3,1,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
 HS-9-A,3,2,BREAK,,BREAK,,,,0
-HS-9-A,3,3,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
+HS-9-A,3,3,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
 HS-9-A,3,4,FREE,,,,,,0
 HS-9-A,3,5,LUNCH,,LUNCH,,,,0
 HS-9-A,3,6,FREE,,,,,,0
 HS-9-A,3,7,FREE,,,,,,0
 HS-9-A,4,0,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
-HS-9-A,4,1,FREE,,,,,,0
+HS-9-A,4,1,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
 HS-9-A,4,2,BREAK,,BREAK,,,,0
-HS-9-A,4,3,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
+HS-9-A,4,3,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
 HS-9-A,4,4,FREE,,,,,,0
 HS-9-A,4,5,LUNCH,,LUNCH,,,,0
-HS-9-A,4,6,REGULAR,SCL105,Science Lab,LAB,T04,Mrs. Priya Menon,1
-HS-9-A,4,7,REGULAR,SCL105,Science Lab,LAB,T04,Mrs. Priya Menon,2
-HS-9-A,5,0,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
-HS-9-A,5,1,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
+HS-9-A,4,6,FREE,,,,,,0
+HS-9-A,4,7,FREE,,,,,,0
+HS-9-A,5,0,REGULAR,MAT101,Mathematics,KEY,T02,Dr. Kavita Rao,0
+HS-9-A,5,1,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
 HS-9-A,5,2,BREAK,,BREAK,,,,0
 HS-9-A,5,3,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
-HS-9-A,5,4,FREE,,,,,,0
+HS-9-A,5,4,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
 HS-9-A,5,5,LUNCH,,LUNCH,,,,0
-HS-9-A,5,6,FREE,,,,,,0
-HS-9-A,5,7,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
+HS-9-A,5,6,REGULAR,SCL105,Science Lab,LAB,T04,Mrs. Priya Menon,1
+HS-9-A,5,7,REGULAR,SCL105,Science Lab,LAB,T04,Mrs. Priya Menon,2
 HS-10-A,0,0,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
 HS-10-A,0,1,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
 HS-10-A,0,2,BREAK,,BREAK,,,,0
 HS-10-A,0,3,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
-HS-10-A,0,4,FREE,,,,,,0
+HS-10-A,0,4,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
 HS-10-A,0,5,LUNCH,,LUNCH,,,,0
 HS-10-A,0,6,REGULAR,SCL105,Science Lab,LAB,T03,Dr. Rajesh Kulkarni,1
 HS-10-A,0,7,REGULAR,SCL105,Science Lab,LAB,T03,Dr. Rajesh Kulkarni,2
 HS-10-A,1,0,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
 HS-10-A,1,1,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
 HS-10-A,1,2,BREAK,,BREAK,,,,0
-HS-10-A,1,3,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
-HS-10-A,1,4,FREE,,,,,,0
+HS-10-A,1,3,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,1
+HS-10-A,1,4,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,2
 HS-10-A,1,5,LUNCH,,LUNCH,,,,0
-HS-10-A,1,6,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,1
-HS-10-A,1,7,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,2
+HS-10-A,1,6,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
+HS-10-A,1,7,FREE,,,,,,0
 HS-10-A,2,0,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
-HS-10-A,2,1,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
+HS-10-A,2,1,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
 HS-10-A,2,2,BREAK,,BREAK,,,,0
 HS-10-A,2,3,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
 HS-10-A,2,4,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
@@ -139,41 +139,41 @@ HS-10-A,5,0,REGULAR,ENG103,English,KEY,T05,Ms. Meera Iyer,0
 HS-10-A,5,1,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
 HS-10-A,5,2,BREAK,,BREAK,,,,0
 HS-10-A,5,3,REGULAR,SCI102,Science,KEY,T03,Dr. Rajesh Kulkarni,0
-HS-10-A,5,4,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
+HS-10-A,5,4,FREE,,,,,,0
 HS-10-A,5,5,LUNCH,,LUNCH,,,,0
 HS-10-A,5,6,FREE,,,,,,0
 HS-10-A,5,7,FREE,,,,,,0
 HS-10-B,0,0,REGULAR,ENG103,English,KEY,T06,Mr. Rohan Deshmukh,0
-HS-10-B,0,1,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
+HS-10-B,0,1,REGULAR,ENG103,English,KEY,T06,Mr. Rohan Deshmukh,0
 HS-10-B,0,2,BREAK,,BREAK,,,,0
-HS-10-B,0,3,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
-HS-10-B,0,4,FREE,,,,,,0
+HS-10-B,0,3,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
+HS-10-B,0,4,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
 HS-10-B,0,5,LUNCH,,LUNCH,,,,0
-HS-10-B,0,6,REGULAR,SCL105,Science Lab,LAB,T04,Mrs. Priya Menon,1
-HS-10-B,0,7,REGULAR,SCL105,Science Lab,LAB,T04,Mrs. Priya Menon,2
+HS-10-B,0,6,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
+HS-10-B,0,7,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
 HS-10-B,1,0,REGULAR,ENG103,English,KEY,T06,Mr. Rohan Deshmukh,0
 HS-10-B,1,1,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
 HS-10-B,1,2,BREAK,,BREAK,,,,0
 HS-10-B,1,3,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
-HS-10-B,1,4,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
+HS-10-B,1,4,FREE,,,,,,0
 HS-10-B,1,5,LUNCH,,LUNCH,,,,0
 HS-10-B,1,6,FREE,,,,,,0
 HS-10-B,1,7,FREE,,,,,,0
 HS-10-B,2,0,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
 HS-10-B,2,1,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
 HS-10-B,2,2,BREAK,,BREAK,,,,0
-HS-10-B,2,3,REGULAR,ENG103,English,KEY,T06,Mr. Rohan Deshmukh,0
-HS-10-B,2,4,FREE,,,,,,0
+HS-10-B,2,3,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,1
+HS-10-B,2,4,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,2
 HS-10-B,2,5,LUNCH,,LUNCH,,,,0
-HS-10-B,2,6,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,1
-HS-10-B,2,7,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,2
+HS-10-B,2,6,REGULAR,SCL105,Science Lab,LAB,T04,Mrs. Priya Menon,1
+HS-10-B,2,7,REGULAR,SCL105,Science Lab,LAB,T04,Mrs. Priya Menon,2
 HS-10-B,3,0,REGULAR,ENG103,English,KEY,T06,Mr. Rohan Deshmukh,0
-HS-10-B,3,1,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
+HS-10-B,3,1,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
 HS-10-B,3,2,BREAK,,BREAK,,,,0
 HS-10-B,3,3,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
-HS-10-B,3,4,FREE,,,,,,0
+HS-10-B,3,4,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
 HS-10-B,3,5,LUNCH,,LUNCH,,,,0
-HS-10-B,3,6,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
+HS-10-B,3,6,FREE,,,,,,0
 HS-10-B,3,7,FREE,,,,,,0
 HS-10-B,4,0,REGULAR,ENG103,English,KEY,T06,Mr. Rohan Deshmukh,0
 HS-10-B,4,1,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
@@ -181,141 +181,141 @@ HS-10-B,4,2,BREAK,,BREAK,,,,0
 HS-10-B,4,3,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
 HS-10-B,4,4,FREE,,,,,,0
 HS-10-B,4,5,LUNCH,,LUNCH,,,,0
-HS-10-B,4,6,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
+HS-10-B,4,6,FREE,,,,,,0
 HS-10-B,4,7,FREE,,,,,,0
 HS-10-B,5,0,REGULAR,ENG103,English,KEY,T06,Mr. Rohan Deshmukh,0
-HS-10-B,5,1,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
+HS-10-B,5,1,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
 HS-10-B,5,2,BREAK,,BREAK,,,,0
 HS-10-B,5,3,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
-HS-10-B,5,4,FREE,,,,,,0
+HS-10-B,5,4,REGULAR,SCI102,Science,KEY,T04,Mrs. Priya Menon,0
 HS-10-B,5,5,LUNCH,,LUNCH,,,,0
-HS-10-B,5,6,REGULAR,SOC104,Social Studies,NORMAL,T06,Mr. Rohan Deshmukh,0
+HS-10-B,5,6,FREE,,,,,,0
 HS-10-B,5,7,FREE,,,,,,0
-UG-1-A,0,0,FREE,,,,,,0
-UG-1-A,0,1,FREE,,,,,,0
+UG-1-A,0,0,REGULAR,COM203,Business Economics,NORMAL,T02,Dr. Kavita Rao,0
+UG-1-A,0,1,REGULAR,CSC201,Data Structures,KEY,T07,Prof. Vikram Nair,0
 UG-1-A,0,2,BREAK,,BREAK,,,,0
-UG-1-A,0,3,REGULAR,CSC201,Data Structures,KEY,T07,Prof. Vikram Nair,0
+UG-1-A,0,3,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
 UG-1-A,0,4,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
 UG-1-A,0,5,LUNCH,,LUNCH,,,,0
-UG-1-A,0,6,REGULAR,ELC303,Technical Communication,NORMAL,T05,Ms. Meera Iyer,0
-UG-1-A,0,7,REGULAR,COM203,Business Economics,NORMAL,T02,Dr. Kavita Rao,0
+UG-1-A,0,6,REGULAR,CSL204,Programming Lab,LAB,T07,Prof. Vikram Nair,1
+UG-1-A,0,7,REGULAR,CSL204,Programming Lab,LAB,T07,Prof. Vikram Nair,2
 UG-1-A,1,0,REGULAR,CSC201,Data Structures,KEY,T07,Prof. Vikram Nair,0
-UG-1-A,1,1,FREE,,,,,,0
+UG-1-A,1,1,REGULAR,COM203,Business Economics,NORMAL,T02,Dr. Kavita Rao,0
 UG-1-A,1,2,BREAK,,BREAK,,,,0
-UG-1-A,1,3,FREE,,,,,,0
+UG-1-A,1,3,REGULAR,COM203,Business Economics,NORMAL,T02,Dr. Kavita Rao,0
 UG-1-A,1,4,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
 UG-1-A,1,5,LUNCH,,LUNCH,,,,0
-UG-1-A,1,6,REGULAR,CSL204,Programming Lab,LAB,T07,Prof. Vikram Nair,1
-UG-1-A,1,7,REGULAR,CSL204,Programming Lab,LAB,T07,Prof. Vikram Nair,2
+UG-1-A,1,6,FREE,,,,,,0
+UG-1-A,1,7,FREE,,,,,,0
 UG-1-A,2,0,REGULAR,CSC201,Data Structures,KEY,T07,Prof. Vikram Nair,0
-UG-1-A,2,1,FREE,,,,,,0
+UG-1-A,2,1,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
 UG-1-A,2,2,BREAK,,BREAK,,,,0
 UG-1-A,2,3,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
 UG-1-A,2,4,REGULAR,ELC303,Technical Communication,NORMAL,T05,Ms. Meera Iyer,0
 UG-1-A,2,5,LUNCH,,LUNCH,,,,0
 UG-1-A,2,6,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
-UG-1-A,2,7,FREE,,,,,,0
+UG-1-A,2,7,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
 UG-1-A,3,0,REGULAR,CSC201,Data Structures,KEY,T07,Prof. Vikram Nair,0
-UG-1-A,3,1,FREE,,,,,,0
+UG-1-A,3,1,REGULAR,ELC303,Technical Communication,NORMAL,T05,Ms. Meera Iyer,0
 UG-1-A,3,2,BREAK,,BREAK,,,,0
-UG-1-A,3,3,FREE,,,,,,0
+UG-1-A,3,3,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
 UG-1-A,3,4,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
 UG-1-A,3,5,LUNCH,,LUNCH,,,,0
 UG-1-A,3,6,REGULAR,COM203,Business Economics,NORMAL,T02,Dr. Kavita Rao,0
-UG-1-A,3,7,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
+UG-1-A,3,7,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
 UG-1-A,4,0,REGULAR,CSC201,Data Structures,KEY,T07,Prof. Vikram Nair,0
 UG-1-A,4,1,FREE,,,,,,0
 UG-1-A,4,2,BREAK,,BREAK,,,,0
 UG-1-A,4,3,FREE,,,,,,0
-UG-1-A,4,4,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
+UG-1-A,4,4,FREE,,,,,,0
 UG-1-A,4,5,LUNCH,,LUNCH,,,,0
-UG-1-A,4,6,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
-UG-1-A,4,7,REGULAR,COM203,Business Economics,NORMAL,T02,Dr. Kavita Rao,0
+UG-1-A,4,6,FREE,,,,,,0
+UG-1-A,4,7,FREE,,,,,,0
 UG-1-A,5,0,REGULAR,CSC201,Data Structures,KEY,T07,Prof. Vikram Nair,0
 UG-1-A,5,1,FREE,,,,,,0
 UG-1-A,5,2,BREAK,,BREAK,,,,0
 UG-1-A,5,3,FREE,,,,,,0
-UG-1-A,5,4,REGULAR,MAT101,Mathematics,KEY,T01,Dr. Ananya Sharma,0
+UG-1-A,5,4,FREE,,,,,,0
 UG-1-A,5,5,LUNCH,,LUNCH,,,,0
-UG-1-A,5,6,REGULAR,COM203,Business Economics,NORMAL,T02,Dr. Kavita Rao,0
-UG-1-A,5,7,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
+UG-1-A,5,6,FREE,,,,,,0
+UG-1-A,5,7,FREE,,,,,,0
 UG-2-A,0,0,REGULAR,CSC201,Data Structures,KEY,T08,Prof. Siddharth Bose,0
-UG-2-A,0,1,FREE,,,,,,0
+UG-2-A,0,1,REGULAR,CSC201,Data Structures,KEY,T08,Prof. Siddharth Bose,0
 UG-2-A,0,2,BREAK,,BREAK,,,,0
-UG-2-A,0,3,FREE,,,,,,0
-UG-2-A,0,4,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
+UG-2-A,0,3,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,1
+UG-2-A,0,4,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,2
 UG-2-A,0,5,LUNCH,,LUNCH,,,,0
-UG-2-A,0,6,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
-UG-2-A,0,7,REGULAR,ELC303,Technical Communication,NORMAL,T10,Mr. Arjun Verma,0
+UG-2-A,0,6,REGULAR,ELC303,Technical Communication,NORMAL,T10,Mr. Arjun Verma,0
+UG-2-A,0,7,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
 UG-2-A,1,0,REGULAR,CSC201,Data Structures,KEY,T08,Prof. Siddharth Bose,0
 UG-2-A,1,1,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
 UG-2-A,1,2,BREAK,,BREAK,,,,0
-UG-2-A,1,3,FREE,,,,,,0
-UG-2-A,1,4,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
+UG-2-A,1,3,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
+UG-2-A,1,4,REGULAR,ELC302,Cloud Computing,NORMAL,T03,Dr. Rajesh Kulkarni,0
 UG-2-A,1,5,LUNCH,,LUNCH,,,,0
 UG-2-A,1,6,REGULAR,ELC302,Cloud Computing,NORMAL,T03,Dr. Rajesh Kulkarni,0
-UG-2-A,1,7,FREE,,,,,,0
+UG-2-A,1,7,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
 UG-2-A,2,0,REGULAR,CSC201,Data Structures,KEY,T08,Prof. Siddharth Bose,0
-UG-2-A,2,1,REGULAR,ELC303,Technical Communication,NORMAL,T10,Mr. Arjun Verma,0
+UG-2-A,2,1,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
 UG-2-A,2,2,BREAK,,BREAK,,,,0
-UG-2-A,2,3,FREE,,,,,,0
-UG-2-A,2,4,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
+UG-2-A,2,3,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
+UG-2-A,2,4,REGULAR,ELC302,Cloud Computing,NORMAL,T03,Dr. Rajesh Kulkarni,0
 UG-2-A,2,5,LUNCH,,LUNCH,,,,0
 UG-2-A,2,6,FREE,,,,,,0
 UG-2-A,2,7,FREE,,,,,,0
 UG-2-A,3,0,REGULAR,CSC201,Data Structures,KEY,T08,Prof. Siddharth Bose,0
-UG-2-A,3,1,FREE,,,,,,0
+UG-2-A,3,1,REGULAR,ELC302,Cloud Computing,NORMAL,T03,Dr. Rajesh Kulkarni,0
 UG-2-A,3,2,BREAK,,BREAK,,,,0
-UG-2-A,3,3,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,1
-UG-2-A,3,4,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,2
+UG-2-A,3,3,FREE,,,,,,0
+UG-2-A,3,4,FREE,,,,,,0
 UG-2-A,3,5,LUNCH,,LUNCH,,,,0
-UG-2-A,3,6,REGULAR,ELC302,Cloud Computing,NORMAL,T03,Dr. Rajesh Kulkarni,0
+UG-2-A,3,6,FREE,,,,,,0
 UG-2-A,3,7,FREE,,,,,,0
 UG-2-A,4,0,REGULAR,CSC201,Data Structures,KEY,T08,Prof. Siddharth Bose,0
-UG-2-A,4,1,FREE,,,,,,0
+UG-2-A,4,1,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
 UG-2-A,4,2,BREAK,,BREAK,,,,0
-UG-2-A,4,3,FREE,,,,,,0
-UG-2-A,4,4,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
+UG-2-A,4,3,REGULAR,DBMS202,Database Systems,NORMAL,T09,Dr. Neha Kapoor,0
+UG-2-A,4,4,REGULAR,ELC303,Technical Communication,NORMAL,T10,Mr. Arjun Verma,0
 UG-2-A,4,5,LUNCH,,LUNCH,,,,0
-UG-2-A,4,6,REGULAR,ELC302,Cloud Computing,NORMAL,T03,Dr. Rajesh Kulkarni,0
-UG-2-A,4,7,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
+UG-2-A,4,6,FREE,,,,,,0
+UG-2-A,4,7,FREE,,,,,,0
 UG-2-A,5,0,FREE,,,,,,0
 UG-2-A,5,1,FREE,,,,,,0
 UG-2-A,5,2,BREAK,,BREAK,,,,0
-UG-2-A,5,3,REGULAR,CSC201,Data Structures,KEY,T08,Prof. Siddharth Bose,0
+UG-2-A,5,3,FREE,,,,,,0
 UG-2-A,5,4,FREE,,,,,,0
 UG-2-A,5,5,LUNCH,,LUNCH,,,,0
-UG-2-A,5,6,REGULAR,ELC302,Cloud Computing,NORMAL,T03,Dr. Rajesh Kulkarni,0
-UG-2-A,5,7,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
+UG-2-A,5,6,FREE,,,,,,0
+UG-2-A,5,7,FREE,,,,,,0
 PG-1-A,0,0,REGULAR,AIM301,Machine Learning,KEY,T09,Dr. Neha Kapoor,0
-PG-1-A,0,1,REGULAR,CSC201,Data Structures,KEY,T07,Prof. Vikram Nair,0
+PG-1-A,0,1,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
 PG-1-A,0,2,BREAK,,BREAK,,,,0
-PG-1-A,0,3,FREE,,,,,,0
-PG-1-A,0,4,FREE,,,,,,0
+PG-1-A,0,3,REGULAR,CSC201,Data Structures,KEY,T07,Prof. Vikram Nair,0
+PG-1-A,0,4,REGULAR,ELC302,Cloud Computing,NORMAL,T02,Dr. Kavita Rao,0
 PG-1-A,0,5,LUNCH,,LUNCH,,,,0
-PG-1-A,0,6,REGULAR,CSL204,Programming Lab,LAB,T07,Prof. Vikram Nair,1
-PG-1-A,0,7,REGULAR,CSL204,Programming Lab,LAB,T07,Prof. Vikram Nair,2
+PG-1-A,0,6,FREE,,,,,,0
+PG-1-A,0,7,FREE,,,,,,0
 PG-1-A,1,0,REGULAR,AIM301,Machine Learning,KEY,T09,Dr. Neha Kapoor,0
 PG-1-A,1,1,REGULAR,CSC201,Data Structures,KEY,T07,Prof. Vikram Nair,0
 PG-1-A,1,2,BREAK,,BREAK,,,,0
-PG-1-A,1,3,FREE,,,,,,0
-PG-1-A,1,4,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
+PG-1-A,1,3,REGULAR,CSL204,Programming Lab,LAB,T07,Prof. Vikram Nair,1
+PG-1-A,1,4,REGULAR,CSL204,Programming Lab,LAB,T07,Prof. Vikram Nair,2
 PG-1-A,1,5,LUNCH,,LUNCH,,,,0
-PG-1-A,1,6,REGULAR,ELC302,Cloud Computing,NORMAL,T02,Dr. Kavita Rao,0
+PG-1-A,1,6,FREE,,,,,,0
 PG-1-A,1,7,FREE,,,,,,0
 PG-1-A,2,0,REGULAR,AIM301,Machine Learning,KEY,T09,Dr. Neha Kapoor,0
 PG-1-A,2,1,REGULAR,CSC201,Data Structures,KEY,T07,Prof. Vikram Nair,0
 PG-1-A,2,2,BREAK,,BREAK,,,,0
-PG-1-A,2,3,FREE,,,,,,0
-PG-1-A,2,4,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
+PG-1-A,2,3,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
+PG-1-A,2,4,REGULAR,ELC302,Cloud Computing,NORMAL,T02,Dr. Kavita Rao,0
 PG-1-A,2,5,LUNCH,,LUNCH,,,,0
-PG-1-A,2,6,REGULAR,ELC302,Cloud Computing,NORMAL,T02,Dr. Kavita Rao,0
+PG-1-A,2,6,FREE,,,,,,0
 PG-1-A,2,7,FREE,,,,,,0
 PG-1-A,3,0,REGULAR,AIM301,Machine Learning,KEY,T09,Dr. Neha Kapoor,0
 PG-1-A,3,1,REGULAR,CSC201,Data Structures,KEY,T07,Prof. Vikram Nair,0
 PG-1-A,3,2,BREAK,,BREAK,,,,0
-PG-1-A,3,3,FREE,,,,,,0
-PG-1-A,3,4,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
+PG-1-A,3,3,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
+PG-1-A,3,4,REGULAR,ELC302,Cloud Computing,NORMAL,T02,Dr. Kavita Rao,0
 PG-1-A,3,5,LUNCH,,LUNCH,,,,0
 PG-1-A,3,6,FREE,,,,,,0
 PG-1-A,3,7,FREE,,,,,,0
@@ -323,63 +323,63 @@ PG-1-A,4,0,REGULAR,AIM301,Machine Learning,KEY,T09,Dr. Neha Kapoor,0
 PG-1-A,4,1,REGULAR,CSC201,Data Structures,KEY,T07,Prof. Vikram Nair,0
 PG-1-A,4,2,BREAK,,BREAK,,,,0
 PG-1-A,4,3,FREE,,,,,,0
-PG-1-A,4,4,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
+PG-1-A,4,4,FREE,,,,,,0
 PG-1-A,4,5,LUNCH,,LUNCH,,,,0
-PG-1-A,4,6,REGULAR,ELC302,Cloud Computing,NORMAL,T02,Dr. Kavita Rao,0
+PG-1-A,4,6,FREE,,,,,,0
 PG-1-A,4,7,FREE,,,,,,0
 PG-1-A,5,0,REGULAR,AIM301,Machine Learning,KEY,T09,Dr. Neha Kapoor,0
 PG-1-A,5,1,REGULAR,CSC201,Data Structures,KEY,T07,Prof. Vikram Nair,0
 PG-1-A,5,2,BREAK,,BREAK,,,,0
-PG-1-A,5,3,FREE,,,,,,0
+PG-1-A,5,3,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
 PG-1-A,5,4,REGULAR,ELC302,Cloud Computing,NORMAL,T02,Dr. Kavita Rao,0
 PG-1-A,5,5,LUNCH,,LUNCH,,,,0
 PG-1-A,5,6,FREE,,,,,,0
 PG-1-A,5,7,FREE,,,,,,0
-PG-2-A,0,0,FREE,,,,,,0
+PG-2-A,0,0,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
 PG-2-A,0,1,REGULAR,AIM301,Machine Learning,KEY,T09,Dr. Neha Kapoor,0
 PG-2-A,0,2,BREAK,,BREAK,,,,0
-PG-2-A,0,3,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,1
-PG-2-A,0,4,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,2
+PG-2-A,0,3,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
+PG-2-A,0,4,REGULAR,ELC302,Cloud Computing,NORMAL,T07,Prof. Vikram Nair,0
 PG-2-A,0,5,LUNCH,,LUNCH,,,,0
-PG-2-A,0,6,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
+PG-2-A,0,6,REGULAR,AIM301,Machine Learning,KEY,T09,Dr. Neha Kapoor,0
 PG-2-A,0,7,FREE,,,,,,0
-PG-2-A,1,0,FREE,,,,,,0
+PG-2-A,1,0,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
 PG-2-A,1,1,REGULAR,AIM301,Machine Learning,KEY,T09,Dr. Neha Kapoor,0
 PG-2-A,1,2,BREAK,,BREAK,,,,0
-PG-2-A,1,3,FREE,,,,,,0
-PG-2-A,1,4,FREE,,,,,,0
+PG-2-A,1,3,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
+PG-2-A,1,4,REGULAR,ELC303,Technical Communication,NORMAL,T10,Mr. Arjun Verma,0
 PG-2-A,1,5,LUNCH,,LUNCH,,,,0
-PG-2-A,1,6,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
-PG-2-A,1,7,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
-PG-2-A,2,0,FREE,,,,,,0
+PG-2-A,1,6,REGULAR,ELC302,Cloud Computing,NORMAL,T07,Prof. Vikram Nair,0
+PG-2-A,1,7,FREE,,,,,,0
+PG-2-A,2,0,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
 PG-2-A,2,1,REGULAR,AIM301,Machine Learning,KEY,T09,Dr. Neha Kapoor,0
 PG-2-A,2,2,BREAK,,BREAK,,,,0
-PG-2-A,2,3,FREE,,,,,,0
-PG-2-A,2,4,REGULAR,ELC302,Cloud Computing,NORMAL,T07,Prof. Vikram Nair,0
+PG-2-A,2,3,REGULAR,ELC302,Cloud Computing,NORMAL,T07,Prof. Vikram Nair,0
+PG-2-A,2,4,REGULAR,ELC303,Technical Communication,NORMAL,T10,Mr. Arjun Verma,0
 PG-2-A,2,5,LUNCH,,LUNCH,,,,0
-PG-2-A,2,6,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
-PG-2-A,2,7,REGULAR,ELC303,Technical Communication,NORMAL,T10,Mr. Arjun Verma,0
+PG-2-A,2,6,FREE,,,,,,0
+PG-2-A,2,7,FREE,,,,,,0
 PG-2-A,3,0,FREE,,,,,,0
-PG-2-A,3,1,REGULAR,AIM301,Machine Learning,KEY,T09,Dr. Neha Kapoor,0
+PG-2-A,3,1,FREE,,,,,,0
 PG-2-A,3,2,BREAK,,BREAK,,,,0
 PG-2-A,3,3,FREE,,,,,,0
-PG-2-A,3,4,REGULAR,ELC302,Cloud Computing,NORMAL,T07,Prof. Vikram Nair,0
+PG-2-A,3,4,FREE,,,,,,0
 PG-2-A,3,5,LUNCH,,LUNCH,,,,0
-PG-2-A,3,6,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
-PG-2-A,3,7,REGULAR,ELC303,Technical Communication,NORMAL,T10,Mr. Arjun Verma,0
-PG-2-A,4,0,FREE,,,,,,0
+PG-2-A,3,6,FREE,,,,,,0
+PG-2-A,3,7,FREE,,,,,,0
+PG-2-A,4,0,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
 PG-2-A,4,1,REGULAR,AIM301,Machine Learning,KEY,T09,Dr. Neha Kapoor,0
 PG-2-A,4,2,BREAK,,BREAK,,,,0
-PG-2-A,4,3,FREE,,,,,,0
+PG-2-A,4,3,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
 PG-2-A,4,4,REGULAR,ELC302,Cloud Computing,NORMAL,T07,Prof. Vikram Nair,0
 PG-2-A,4,5,LUNCH,,LUNCH,,,,0
-PG-2-A,4,6,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
+PG-2-A,4,6,FREE,,,,,,0
 PG-2-A,4,7,FREE,,,,,,0
-PG-2-A,5,0,FREE,,,,,,0
+PG-2-A,5,0,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
 PG-2-A,5,1,REGULAR,AIM301,Machine Learning,KEY,T09,Dr. Neha Kapoor,0
 PG-2-A,5,2,BREAK,,BREAK,,,,0
-PG-2-A,5,3,FREE,,,,,,0
-PG-2-A,5,4,REGULAR,COM203,Business Economics,NORMAL,T10,Mr. Arjun Verma,0
+PG-2-A,5,3,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,1
+PG-2-A,5,4,REGULAR,CSL204,Programming Lab,LAB,T08,Prof. Siddharth Bose,2
 PG-2-A,5,5,LUNCH,,LUNCH,,,,0
-PG-2-A,5,6,REGULAR,DBMS202,Database Systems,NORMAL,T10,Mr. Arjun Verma,0
-PG-2-A,5,7,REGULAR,ELC302,Cloud Computing,NORMAL,T07,Prof. Vikram Nair,0
+PG-2-A,5,6,FREE,,,,,,0
+PG-2-A,5,7,FREE,,,,,,0

@@ -345,14 +345,21 @@ public class TimetableTests {
             Map<String, Integer> placedCounts = new HashMap<>();
             for (int d = 0; d < cfg.getWorkingDays(); d++) {
                 Map<String, Integer> dayCounts = new HashMap<>();
+                boolean sawFree = false;
                 for (int p = 0; p < cfg.getPeriodsPerDay(); p++) {
                     Slot slot = cls.getTimetableGrid()[d][p];
+                    if (slot.isBreakOrLunch()) {
+                        continue;
+                    }
                     if (slot.isOccupiedTeachingSlot()) {
+                        assertTrue(!sawFree, "Free periods must come at the end of the day (no gap before D" + d + "P" + p + " in " + cls.getId() + ")");
                         String code = slot.getSubjectCode();
                         placedCounts.put(code, placedCounts.getOrDefault(code, 0) + 1);
                         int dc = dayCounts.getOrDefault(code, 0) + 1;
                         dayCounts.put(code, dc);
                         assertTrue(dc <= 2, "Subject " + code + " > 2 periods on day " + d + " in " + cls.getId());
+                    } else {
+                        sawFree = true;
                     }
                 }
             }
