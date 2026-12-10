@@ -19,7 +19,7 @@ A plain Java (JDK 17+) Swing desktop application that generates clash-free schoo
 
 4. **Step 4 — Generate**
    - Click **Generate Timetable** to run the backtracking constraint solver (with retry-limited heuristic fallback) on a background `Thread` with a live progress bar.
-   - Editable **Schedule Settings** compute daily times dynamically from `09:30` start time, `60`-min periods, `20`-min break (`11:30-11:50`), and `40`-min lunch (`13:50-14:30`).
+   - Editable **Schedule Settings** compute daily times dynamically from `09:30` start time, `60`-min periods, `20`-min break (`11:30-11:50`), and `45`-min lunch (`13:50-14:35`).
 
 5. **Step 5 — View & Adjust**
    - **Class-wise Timetable**: View any class with Subject, Teacher name, and Period times. Manually swap two slots (validated against teacher availability, clashes, and daily max) with **Undo**.

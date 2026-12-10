@@ -116,7 +116,7 @@ public class PersistenceManager {
         cfg.setBreakAfterTeachingPeriod(extractJsonInt(content, "breakAfterTeachingPeriod", 2));
         cfg.setBreakDurationMinutes(extractJsonInt(content, "breakDurationMinutes", 20));
         cfg.setLunchAfterTeachingPeriod(extractJsonInt(content, "lunchAfterTeachingPeriod", 4));
-        cfg.setLunchDurationMinutes(extractJsonInt(content, "lunchDurationMinutes", 40));
+        cfg.setLunchDurationMinutes(extractJsonInt(content, "lunchDurationMinutes", 45));
         cfg.setMorningPeriodCutoff(extractJsonInt(content, "morningPeriodCutoff", 3));
         return cfg;
     }

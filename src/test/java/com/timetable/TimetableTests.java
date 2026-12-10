@@ -67,7 +67,7 @@ public class TimetableTests {
     public static void main(String[] args) {
         System.out.println("=== Running Availability-Based Timetable Generator Tests ===");
 
-        runTest("Daily Schedule Real Times (P1 09:30-10:30 .. P6 15:30-16:30)", TimetableTests::testDailyScheduleTimes);
+        runTest("Daily Schedule Real Times (P1 09:30-10:30 .. P6 15:35-16:35)", TimetableTests::testDailyScheduleTimes);
         runTest("Polymorphic Subject Hierarchy (Normal/Key/Lab) & Adjustable", TimetableTests::testPolymorphismAndAdjustable);
         runTest("Enums (Day, Level, SubjectType) values() & valueOf()", TimetableTests::testEnums);
         runTest("TeacherUnavailableException & TeacherClashException", TimetableTests::testAvailabilityAndTeacherClashExceptions);
@@ -120,9 +120,9 @@ public class TimetableTests {
         assertEquals("BREAK 11:30-11:50", cfg.getPeriodHeader(2), "Break time mismatch");
         assertEquals("P3 11:50-12:50", cfg.getPeriodHeader(3), "P3 time mismatch");
         assertEquals("P4 12:50-13:50", cfg.getPeriodHeader(4), "P4 time mismatch");
-        assertEquals("LUNCH 13:50-14:30", cfg.getPeriodHeader(5), "Lunch time mismatch");
-        assertEquals("P5 14:30-15:30", cfg.getPeriodHeader(6), "P5 time mismatch");
-        assertEquals("P6 15:30-16:30", cfg.getPeriodHeader(7), "P6 time mismatch");
+        assertEquals("LUNCH 13:50-14:35", cfg.getPeriodHeader(5), "Lunch time mismatch");
+        assertEquals("P5 14:35-15:35", cfg.getPeriodHeader(6), "P5 time mismatch");
+        assertEquals("P6 15:35-16:35", cfg.getPeriodHeader(7), "P6 time mismatch");
     }
 
     private static void testPolymorphismAndAdjustable() {
@@ -419,7 +419,7 @@ public class TimetableTests {
         String txtStr = Files.readString(txtFile.toPath(), StandardCharsets.UTF_8);
         assertTrue(clsCsvStr.contains("P1 09:30-10:30") && clsCsvStr.contains("BREAK 11:30-11:50"), "Class CSV must include times");
         assertTrue(clsCsvStr.contains("MAT101"), "Class CSV must include Subject IDs");
-        assertTrue(tCsvStr.contains("10th Std") && tCsvStr.contains("MAT101") && tCsvStr.contains("LUNCH 13:50-14:30"), "Teacher CSV must include standards, subject IDs, and times");
+        assertTrue(tCsvStr.contains("10th Std") && tCsvStr.contains("MAT101") && tCsvStr.contains("LUNCH 13:50-14:35"), "Teacher CSV must include standards, subject IDs, and times");
         assertTrue(txtStr.contains("P1 09:30-10:30") && txtStr.contains("10th Std B") && txtStr.contains("MAT101"), "Printable TXT must include times, subject IDs, and standards");
     }
 
@@ -569,7 +569,7 @@ public class TimetableTests {
             assertTrue(classTable != null && classTable.getColumnCount() == 9, "Class grid must have Day + 8 columns");
             assertEquals("P1 09:30-10:30", classTable.getColumnName(1), "Col 1 header must be P1 09:30-10:30");
             assertEquals("BREAK 11:30-11:50", classTable.getColumnName(3), "Col 3 header must be BREAK 11:30-11:50");
-            assertEquals("LUNCH 13:50-14:30", classTable.getColumnName(6), "Col 6 header must be LUNCH 13:50-14:30");
+            assertEquals("LUNCH 13:50-14:35", classTable.getColumnName(6), "Col 6 header must be LUNCH 13:50-14:35");
 
             ClassSection hs8A = store.findClassById("HS-8-A");
             int[] swapPair = findValidUiSwapPair(store, hs8A);

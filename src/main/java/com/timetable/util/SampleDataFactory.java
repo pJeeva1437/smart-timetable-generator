@@ -48,7 +48,7 @@ public class SampleDataFactory {
         cfg.setBreakAfterTeachingPeriod(2);
         cfg.setBreakDurationMinutes(20);
         cfg.setLunchAfterTeachingPeriod(4);
-        cfg.setLunchDurationMinutes(40);
+        cfg.setLunchDurationMinutes(45);
         cfg.setMorningPeriodCutoff(3);
         store.setConfig(cfg);
 

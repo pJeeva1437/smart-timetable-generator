@@ -6,6 +6,6 @@
   "breakAfterTeachingPeriod": 2,
   "breakDurationMinutes": 20,
   "lunchAfterTeachingPeriod": 4,
-  "lunchDurationMinutes": 40,
+  "lunchDurationMinutes": 45,
   "morningPeriodCutoff": 3
 }

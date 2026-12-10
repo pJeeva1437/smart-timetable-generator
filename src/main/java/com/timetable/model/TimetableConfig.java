@@ -18,7 +18,7 @@ public class TimetableConfig {
     private int breakAfterTeachingPeriod = 2; // After P2 (0 = none)
     private int breakDurationMinutes = 20;
     private int lunchAfterTeachingPeriod = 4; // After P4 (0 = none)
-    private int lunchDurationMinutes = 40;
+    private int lunchDurationMinutes = 45;
     private int morningPeriodCutoff = 3;        // Grid slot index cutoff for KEY subject preference (P1..P3)
 
     public int getWorkingDays() {
